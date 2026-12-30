@@ -12,7 +12,7 @@
 
 @implementation TweakPrefsViewController { NSArray<NSDictionary *> *_rows; }
 - (instancetype)initWithTweak:(NSString *)tweak {
-    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) { _tweak = [tweak copy]; _rows = prefs_schema(tweak) ?: @[]; self.title = tweak; }
+    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) { _tweak = [tweak copy]; _rows = prefs_schema(tweak) ?: @[]; self.title = [tweak isEqualToString:@"Cylinder"] ? @"Cylinder（翻页特效）" : T(tweak); }
     return self;
 }
 - (void)viewDidLoad {
@@ -101,7 +101,7 @@ static NSString *number_text(double v, double step) { return step >= 1 ? [NSStri
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     NSDictionary *package = ip.section ? _installed[ip.row] : nil; NSString *name = package ? package[@"id"] : _names[ip.row]; BOOL settings = prefs_schema(name).count > 0;
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
-    cell.textLabel.text = package ? (package[@"name"] ?: name) : name;
+    cell.textLabel.text = package ? (package[@"name"] ?: name) : ([name isEqualToString:@"Cylinder"] ? @"Cylinder（翻页特效）" : T(name));
     cell.detailTextLabel.text = package ? [NSString stringWithFormat:@"%@%@", package[@"version"] ?: @"", settings ? [@" · " stringByAppendingString:T(@"Settings")] : @""] : settings ? T(@"Settings") : nil; cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
     cell.selectionStyle = settings ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
     if (package) { cell.imageView.image = [UIImage systemImageNamed:@"puzzlepiece.extension"]; __weak UITableViewCell *weak = cell; NSString *shown = cell.textLabel.text;
