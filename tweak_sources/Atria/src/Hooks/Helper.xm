@@ -23,13 +23,13 @@ static void ARIHomeScreenDidAppear(void) {
     ARITweakManager *manager = [ARITweakManager sharedInstance];
     if(![manager boolValueForKey:ARIDidSplashPreferenceKey] && !ariSplashScheduled) {
         ariSplashScheduled = YES;
-        ARISplashViewController *splash = [[ARISplashViewController alloc] initWithSubtitle:@"Getting started"];
-        [splash addEntry:@"3D touch an icon or triple tap your wallpaper to edit layout" image:[UIImage systemImageNamed:[manager firmwareVersion] >= 14 ? @"square.grid.3x3.fill.square" : @"square"]];
-        [splash addEntry:@"Drag the slider on the editor to see changes in real-time" image:[UIImage systemImageNamed:@"slider.horizontal.3"]];
-        [splash addEntry:@"Tap the label underneath the slider and type in a value for precise control" image:[UIImage systemImageNamed:@"wand.and.rays"]];
-        [splash addEntry:@"Tap this icon on the editor to edit layout for the current page only" image:[UIImage systemImageNamed:@"doc"]];
-        [splash addEntry:@"See the preference pane in the Settings app for even more options" image:[UIImage systemImageNamed:[manager firmwareVersion] >= 14 ? @"gearshape" : @"gear"]];
-        [splash addEntry:@"If you encounter a bug, don't hesitate to report it! Please include your device and iOS version." image:[UIImage systemImageNamed:[manager firmwareVersion] >= 14 ? @"ladybug" : @"ant"]];
+        ARISplashViewController *splash = [[ARISplashViewController alloc] initWithSubtitle:@"入门指南"];
+        [splash addEntry:@"用力按压图标，或三击壁纸来编辑布局" image:[UIImage systemImageNamed:[manager firmwareVersion] >= 14 ? @"square.grid.3x3.fill.square" : @"square"]];
+        [splash addEntry:@"拖动编辑器中的滑块，实时查看变化" image:[UIImage systemImageNamed:@"slider.horizontal.3"]];
+        [splash addEntry:@"点按滑块下方的标签并输入数值，可精确控制" image:[UIImage systemImageNamed:@"wand.and.rays"]];
+        [splash addEntry:@"点按编辑器中的此图标，只编辑当前页的布局" image:[UIImage systemImageNamed:@"doc"]];
+        [splash addEntry:@"在“设置”应用的偏好设置面板中还有更多选项" image:[UIImage systemImageNamed:[manager firmwareVersion] >= 14 ? @"gearshape" : @"gear"]];
+        [splash addEntry:@"如遇问题，欢迎反馈！请附上设备型号和 iOS 版本。" image:[UIImage systemImageNamed:[manager firmwareVersion] >= 14 ? @"ladybug" : @"ant"]];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1.0 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
             UIViewController *host = [manager homeScreenViewController];
             if(host.view.window && !host.presentedViewController) {
