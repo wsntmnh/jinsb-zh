@@ -303,18 +303,25 @@ _OBJC_SELECTOR_REFERENCES_.9:
 _OBJC_CLASSLIST_REFERENCES_$_.10:
 	.quad	_OBJC_CLASS_$_NSString
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.12:                              ; @.str.12
-	.asciz	"Page %d"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.12
+l_.str.12:
+	.short	31532                              ; 0x7b2c
+	.short	32                              ; 0x20
+	.short	37                              ; 0x25
+	.short	100                              ; 0x64
+	.short	32                              ; 0x20
+	.short	39029                              ; 0x9875
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.13
 l__unnamed_cfstring_.13:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.12
-	.quad	7                               ; 0x7
+	.quad	6
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.14:               ; @OBJC_METH_VAR_NAME_.14
