@@ -707,7 +707,7 @@ static void mw_openInWindow(NSString *bundleID) {
     if (!shortcutClass) return orig;
 
     SBSApplicationShortcutItem *item = [[shortcutClass alloc] init];
-    item.localizedTitle = @"Open in Window";
+    item.localizedTitle = @"在窗口中打开";
     item.bundleIdentifierToLaunch = appID;
     item.type = kMWOpenWindowType;
 
