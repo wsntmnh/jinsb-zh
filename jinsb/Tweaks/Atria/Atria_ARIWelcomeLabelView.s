@@ -1353,57 +1353,72 @@ l_OBJC_METH_VAR_NAME_.57:               ; @OBJC_METH_VAR_NAME_.57
 _OBJC_SELECTOR_REFERENCES_.58:
 	.quad	l_OBJC_METH_VAR_NAME_.57
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.60:                              ; @.str.60
-	.asciz	"Welcome"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.60
+l_.str.60:
+	.short	27426                              ; 0x6b22
+	.short	36814                              ; 0x8fce
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.61
 l__unnamed_cfstring_.61:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.60
-	.quad	7                               ; 0x7
+	.quad	2
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.63:                              ; @.str.63
-	.asciz	"Good morning"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.63
+l_.str.63:
+	.short	26089                              ; 0x65e9
+	.short	19978                              ; 0x4e0a
+	.short	22909                              ; 0x597d
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.64
 l__unnamed_cfstring_.64:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.63
-	.quad	12                              ; 0xc
+	.quad	3
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.66:                              ; @.str.66
-	.asciz	"Good afternoon"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.66
+l_.str.66:
+	.short	19979                              ; 0x4e0b
+	.short	21320                              ; 0x5348
+	.short	22909                              ; 0x597d
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.67
 l__unnamed_cfstring_.67:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.66
-	.quad	14                              ; 0xe
+	.quad	3
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.69:                              ; @.str.69
-	.asciz	"Good evening"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.69
+l_.str.69:
+	.short	26202                              ; 0x665a
+	.short	19978                              ; 0x4e0a
+	.short	22909                              ; 0x597d
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.70
 l__unnamed_cfstring_.70:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.69
-	.quad	12                              ; 0xc
+	.quad	3
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.72:                              ; @.str.72
@@ -1484,18 +1499,21 @@ l_OBJC_METH_VAR_NAME_.87:               ; @OBJC_METH_VAR_NAME_.87
 _OBJC_SELECTOR_REFERENCES_.88:
 	.quad	l_OBJC_METH_VAR_NAME_.87
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.90:                              ; @.str.90
-	.asciz	"Unknown"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.90
+l_.str.90:
+	.short	26410                              ; 0x672a
+	.short	30693                              ; 0x77e5
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.91
 l__unnamed_cfstring_.91:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.90
-	.quad	7                               ; 0x7
+	.quad	2
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.92:               ; @OBJC_METH_VAR_NAME_.92
