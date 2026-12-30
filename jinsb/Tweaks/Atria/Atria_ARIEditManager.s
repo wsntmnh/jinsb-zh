@@ -2345,18 +2345,26 @@ l__unnamed_cfstring_.55:
 	.quad	l_.str.54
 	.quad	5                               ; 0x5
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.57:                              ; @.str.57
-	.asciz	"What would you like to edit?"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.57
+l_.str.57:
+	.short	20320                              ; 0x4f60
+	.short	24819                              ; 0x60f3
+	.short	32534                              ; 0x7f16
+	.short	36753                              ; 0x8f91
+	.short	20160                              ; 0x4ec0
+	.short	20040                              ; 0x4e48
+	.short	65311                              ; 0xff1f
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.58
 l__unnamed_cfstring_.58:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.57
-	.quad	28                              ; 0x1c
+	.quad	7
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.59:               ; @OBJC_METH_VAR_NAME_.59
@@ -2367,18 +2375,24 @@ l_OBJC_METH_VAR_NAME_.59:               ; @OBJC_METH_VAR_NAME_.59
 _OBJC_SELECTOR_REFERENCES_.60:
 	.quad	l_OBJC_METH_VAR_NAME_.59
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.62:                              ; @.str.62
-	.asciz	"Homescreen Pages"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.62
+l_.str.62:
+	.short	20027                              ; 0x4e3b
+	.short	23631                              ; 0x5c4f
+	.short	24149                              ; 0x5e55
+	.short	39029                              ; 0x9875
+	.short	38754                              ; 0x9762
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.63
 l__unnamed_cfstring_.63:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.62
-	.quad	16                              ; 0x10
+	.quad	5
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.65:                              ; @.str.65
@@ -2411,31 +2425,40 @@ l_OBJC_METH_VAR_NAME_.69:               ; @OBJC_METH_VAR_NAME_.69
 _OBJC_SELECTOR_REFERENCES_.70:
 	.quad	l_OBJC_METH_VAR_NAME_.69
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.72:                              ; @.str.72
-	.asciz	"Dock"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.72
+l_.str.72:
+	.short	31243                              ; 0x7a0b
+	.short	24207                              ; 0x5e8f
+	.short	22366                              ; 0x575e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.73
 l__unnamed_cfstring_.73:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.72
-	.quad	4                               ; 0x4
+	.quad	3
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.75:                              ; @.str.75
-	.asciz	"Page Labels"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.75
+l_.str.75:
+	.short	39029                              ; 0x9875
+	.short	38754                              ; 0x9762
+	.short	26631                              ; 0x6807
+	.short	31614                              ; 0x7b7e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.76
 l__unnamed_cfstring_.76:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.75
-	.quad	11                              ; 0xb
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.78:                              ; @.str.78
@@ -2450,18 +2473,23 @@ l__unnamed_cfstring_.79:
 	.quad	l_.str.78
 	.quad	5                               ; 0x5
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.81:                              ; @.str.81
-	.asciz	"Page Dots"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.81
+l_.str.81:
+	.short	39029                              ; 0x9875
+	.short	38754                              ; 0x9762
+	.short	22278                              ; 0x5706
+	.short	28857                              ; 0x70b9
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.82
 l__unnamed_cfstring_.82:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.81
-	.quad	9                               ; 0x9
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.84:                              ; @.str.84
@@ -2485,18 +2513,23 @@ l_OBJC_METH_VAR_NAME_.86:               ; @OBJC_METH_VAR_NAME_.86
 _OBJC_SELECTOR_REFERENCES_.87:
 	.quad	l_OBJC_METH_VAR_NAME_.86
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.89:                              ; @.str.89
-	.asciz	"Background Blur"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.89
+l_.str.89:
+	.short	32972                              ; 0x80cc
+	.short	26223                              ; 0x666f
+	.short	27169                              ; 0x6a21
+	.short	31946                              ; 0x7cca
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.90
 l__unnamed_cfstring_.90:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.89
-	.quad	15                              ; 0xf
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.92:                              ; @.str.92
@@ -2516,18 +2549,21 @@ l__unnamed_cfstring_.93:
 _OBJC_CLASSLIST_REFERENCES_$_.94:
 	.quad	_OBJC_CLASS_$_UIAlertAction
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.96:                              ; @.str.96
-	.asciz	"Cancel"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.96
+l_.str.96:
+	.short	21462                              ; 0x53d6
+	.short	28040                              ; 0x6d88
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.97
 l__unnamed_cfstring_.97:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.96
-	.quad	6                               ; 0x6
+	.quad	2
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.98:                              ; @.str.98
