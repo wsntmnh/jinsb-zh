@@ -8674,18 +8674,21 @@ l__unnamed_cfstring_.115:
 	.quad	l_.str.114
 	.quad	7                               ; 0x7
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.117:                             ; @.str.117
-	.asciz	"Rows"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.117
+l_.str.117:
+	.short	34892                              ; 0x884c
+	.short	25968                              ; 0x6570
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.118
 l__unnamed_cfstring_.118:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.117
-	.quad	4                               ; 0x4
+	.quad	2
 
 	.section	__DATA,__objc_intobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantintegernumber_.120
@@ -8707,18 +8710,21 @@ l__unnamed_cfstring_.123:
 	.quad	l_.str.122
 	.quad	10                              ; 0xa
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.125:                             ; @.str.125
-	.asciz	"Columns"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.125
+l_.str.125:
+	.short	21015                              ; 0x5217
+	.short	25968                              ; 0x6570
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.126
 l__unnamed_cfstring_.126:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.125
-	.quad	7                               ; 0x7
+	.quad	2
 
 	.section	__DATA,__objc_intobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantintegernumber_.128
@@ -8740,18 +8746,23 @@ l__unnamed_cfstring_.131:
 	.quad	l_.str.130
 	.quad	12                              ; 0xc
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.133:                             ; @.str.133
-	.asciz	"Icon Scale"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.133
+l_.str.133:
+	.short	22270                              ; 0x56fe
+	.short	26631                              ; 0x6807
+	.short	32553                              ; 0x7f29
+	.short	25918                              ; 0x653e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.134
 l__unnamed_cfstring_.134:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.133
-	.quad	10                              ; 0xa
+	.quad	4
 
 	.section	__DATA,__objc_doubleobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantdoublenumber_
@@ -8772,18 +8783,24 @@ l__unnamed_cfstring_.137:
 	.quad	l_.str.136
 	.quad	18                              ; 0x12
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.139:                             ; @.str.139
-	.asciz	"Widget Scale"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.139
+l_.str.139:
+	.short	23567                              ; 0x5c0f
+	.short	32452                              ; 0x7ec4
+	.short	20214                              ; 0x4ef6
+	.short	32553                              ; 0x7f29
+	.short	25918                              ; 0x653e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.140
 l__unnamed_cfstring_.140:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.139
-	.quad	12                              ; 0xc
+	.quad	5
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.142:                             ; @.str.142
@@ -8798,18 +8815,25 @@ l__unnamed_cfstring_.143:
 	.quad	l_.str.142
 	.quad	12                              ; 0xc
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.145:                             ; @.str.145
-	.asciz	"Icon Spacing X"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.145
+l_.str.145:
+	.short	22270                              ; 0x56fe
+	.short	26631                              ; 0x6807
+	.short	27178                              ; 0x6a2a
+	.short	21521                              ; 0x5411
+	.short	38388                              ; 0x95f4
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.146
 l__unnamed_cfstring_.146:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.145
-	.quad	14                              ; 0xe
+	.quad	6
 
 	.section	__DATA,__objc_intobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantintegernumber_.148
@@ -8831,18 +8855,25 @@ l__unnamed_cfstring_.151:
 	.quad	l_.str.150
 	.quad	12                              ; 0xc
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.153:                             ; @.str.153
-	.asciz	"Icon Spacing Y"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.153
+l_.str.153:
+	.short	22270                              ; 0x56fe
+	.short	26631                              ; 0x6807
+	.short	32437                              ; 0x7eb5
+	.short	21521                              ; 0x5411
+	.short	38388                              ; 0x95f4
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.154
 l__unnamed_cfstring_.154:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.153
-	.quad	14                              ; 0xe
+	.quad	6
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.156:                             ; @.str.156
@@ -8857,18 +8888,23 @@ l__unnamed_cfstring_.157:
 	.quad	l_.str.156
 	.quad	12                              ; 0xc
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.159:                             ; @.str.159
-	.asciz	"Top Inset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.159
+l_.str.159:
+	.short	39030                              ; 0x9876
+	.short	37096                              ; 0x90e8
+	.short	36793                              ; 0x8fb9
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.160
 l__unnamed_cfstring_.160:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.159
-	.quad	9                               ; 0x9
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.162:                             ; @.str.162
@@ -8883,18 +8919,23 @@ l__unnamed_cfstring_.163:
 	.quad	l_.str.162
 	.quad	13                              ; 0xd
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.165:                             ; @.str.165
-	.asciz	"Left Inset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.165
+l_.str.165:
+	.short	24038                              ; 0x5de6
+	.short	20391                              ; 0x4fa7
+	.short	36793                              ; 0x8fb9
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.166
 l__unnamed_cfstring_.166:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.165
-	.quad	10                              ; 0xa
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.168:                             ; @.str.168
@@ -8909,18 +8950,23 @@ l__unnamed_cfstring_.169:
 	.quad	l_.str.168
 	.quad	15                              ; 0xf
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.171:                             ; @.str.171
-	.asciz	"Bottom Inset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.171
+l_.str.171:
+	.short	24213                              ; 0x5e95
+	.short	37096                              ; 0x90e8
+	.short	36793                              ; 0x8fb9
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.172
 l__unnamed_cfstring_.172:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.171
-	.quad	12                              ; 0xc
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.174:                             ; @.str.174
@@ -8935,18 +8981,23 @@ l__unnamed_cfstring_.175:
 	.quad	l_.str.174
 	.quad	14                              ; 0xe
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.177:                             ; @.str.177
-	.asciz	"Right Inset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.177
+l_.str.177:
+	.short	21491                              ; 0x53f3
+	.short	20391                              ; 0x4fa7
+	.short	36793                              ; 0x8fb9
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.178
 l__unnamed_cfstring_.178:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.177
-	.quad	11                              ; 0xb
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.180:                             ; @.str.180
@@ -8961,18 +9012,25 @@ l__unnamed_cfstring_.181:
 	.quad	l_.str.180
 	.quad	13                              ; 0xd
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.183:                             ; @.str.183
-	.asciz	"Page Top Offset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.183
+l_.str.183:
+	.short	39029                              ; 0x9875
+	.short	38754                              ; 0x9762
+	.short	39030                              ; 0x9876
+	.short	37096                              ; 0x90e8
+	.short	20559                              ; 0x504f
+	.short	31227                              ; 0x79fb
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.184
 l__unnamed_cfstring_.184:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.183
-	.quad	15                              ; 0xf
+	.quad	6
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.186:                             ; @.str.186
@@ -8987,18 +9045,25 @@ l__unnamed_cfstring_.187:
 	.quad	l_.str.186
 	.quad	14                              ; 0xe
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.189:                             ; @.str.189
-	.asciz	"Page Left Offset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.189
+l_.str.189:
+	.short	39029                              ; 0x9875
+	.short	38754                              ; 0x9762
+	.short	24038                              ; 0x5de6
+	.short	20391                              ; 0x4fa7
+	.short	20559                              ; 0x504f
+	.short	31227                              ; 0x79fb
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.190
 l__unnamed_cfstring_.190:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.189
-	.quad	16                              ; 0x10
+	.quad	6
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.192:                             ; @.str.192
@@ -9013,18 +9078,26 @@ l__unnamed_cfstring_.193:
 	.quad	l_.str.192
 	.quad	16                              ; 0x10
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.195:                             ; @.str.195
-	.asciz	"Widget X Offset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.195
+l_.str.195:
+	.short	23567                              ; 0x5c0f
+	.short	32452                              ; 0x7ec4
+	.short	20214                              ; 0x4ef6
+	.short	27178                              ; 0x6a2a
+	.short	21521                              ; 0x5411
+	.short	20559                              ; 0x504f
+	.short	31227                              ; 0x79fb
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.196
 l__unnamed_cfstring_.196:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.195
-	.quad	15                              ; 0xf
+	.quad	7
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.198:                             ; @.str.198
@@ -9039,18 +9112,26 @@ l__unnamed_cfstring_.199:
 	.quad	l_.str.198
 	.quad	16                              ; 0x10
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.201:                             ; @.str.201
-	.asciz	"Widget Y Offset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.201
+l_.str.201:
+	.short	23567                              ; 0x5c0f
+	.short	32452                              ; 0x7ec4
+	.short	20214                              ; 0x4ef6
+	.short	32437                              ; 0x7eb5
+	.short	21521                              ; 0x5411
+	.short	20559                              ; 0x504f
+	.short	31227                              ; 0x79fb
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.202
 l__unnamed_cfstring_.202:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.201
-	.quad	15                              ; 0xf
+	.quad	7
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.204:                             ; @.str.204
@@ -9111,18 +9192,25 @@ l__unnamed_cfstring_.216:
 	.quad	l_.str.215
 	.quad	7                               ; 0x7
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.218:                             ; @.str.218
-	.asciz	"Background Alpha"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.218
+l_.str.218:
+	.short	32972                              ; 0x80cc
+	.short	26223                              ; 0x666f
+	.short	19981                              ; 0x4e0d
+	.short	36879                              ; 0x900f
+	.short	26126                              ; 0x660e
+	.short	24230                              ; 0x5ea6
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.219
 l__unnamed_cfstring_.219:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.218
-	.quad	16                              ; 0x10
+	.quad	6
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.221:                             ; @.str.221
@@ -9215,18 +9303,23 @@ l__unnamed_cfstring_.240:
 	.quad	l_.str.239
 	.quad	14                              ; 0xe
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.242:                             ; @.str.242
-	.asciz	"Text Size"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.242
+l_.str.242:
+	.short	25991                              ; 0x6587
+	.short	23383                              ; 0x5b57
+	.short	22823                              ; 0x5927
+	.short	23567                              ; 0x5c0f
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.243
 l__unnamed_cfstring_.243:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.242
-	.quad	9                               ; 0x9
+	.quad	4
 
 	.section	__DATA,__objc_intobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantintegernumber_.245
@@ -9248,18 +9341,23 @@ l__unnamed_cfstring_.248:
 	.quad	l_.str.247
 	.quad	16                              ; 0x10
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.250:                             ; @.str.250
-	.asciz	"Side Inset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.250
+l_.str.250:
+	.short	20004                              ; 0x4e24
+	.short	20391                              ; 0x4fa7
+	.short	36793                              ; 0x8fb9
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.251
 l__unnamed_cfstring_.251:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.250
-	.quad	10                              ; 0xa
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.253:                             ; @.str.253
@@ -9274,18 +9372,23 @@ l__unnamed_cfstring_.254:
 	.quad	l_.str.253
 	.quad	15                              ; 0xf
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.256:                             ; @.str.256
-	.asciz	"Vertical Inset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.256
+l_.str.256:
+	.short	19978                              ; 0x4e0a
+	.short	19979                              ; 0x4e0b
+	.short	36793                              ; 0x8fb9
+	.short	36317                              ; 0x8ddd
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.257
 l__unnamed_cfstring_.257:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.256
-	.quad	14                              ; 0xe
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.259:                             ; @.str.259
@@ -9313,18 +9416,23 @@ l__unnamed_cfstring_.263:
 	.quad	l_.str.262
 	.quad	18                              ; 0x12
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.265:                             ; @.str.265
-	.asciz	"Corner Radius"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.265
+l_.str.265:
+	.short	22278                              ; 0x5706
+	.short	35282                              ; 0x89d2
+	.short	21322                              ; 0x534a
+	.short	24452                              ; 0x5f84
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.266
 l__unnamed_cfstring_.266:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.265
-	.quad	13                              ; 0xd
+	.quad	4
 
 	.section	__DATA,__objc_intobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantintegernumber_.268
@@ -9346,18 +9454,23 @@ l__unnamed_cfstring_.271:
 	.quad	l_.str.270
 	.quad	14                              ; 0xe
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.273:                             ; @.str.273
-	.asciz	"Tint Intensity"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.273
+l_.str.273:
+	.short	33394                              ; 0x8272
+	.short	35843                              ; 0x8c03
+	.short	24378                              ; 0x5f3a
+	.short	24230                              ; 0x5ea6
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.274
 l__unnamed_cfstring_.274:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.273
-	.quad	14                              ; 0xe
+	.quad	4
 
 	.section	__DATA,__objc_floatobj,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @_unnamed_nsconstantfloatnumber_
@@ -9379,18 +9492,23 @@ l__unnamed_cfstring_.277:
 	.quad	l_.str.276
 	.quad	14                              ; 0xe
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.279:                             ; @.str.279
-	.asciz	"Top Position"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.279
+l_.str.279:
+	.short	39030                              ; 0x9876
+	.short	37096                              ; 0x90e8
+	.short	20301                              ; 0x4f4d
+	.short	32622                              ; 0x7f6e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.280
 l__unnamed_cfstring_.280:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.279
-	.quad	12                              ; 0xc
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.282:                             ; @.str.282
@@ -9405,18 +9523,23 @@ l__unnamed_cfstring_.283:
 	.quad	l_.str.282
 	.quad	15                              ; 0xf
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.285:                             ; @.str.285
-	.asciz	"Left Position"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.285
+l_.str.285:
+	.short	24038                              ; 0x5de6
+	.short	20391                              ; 0x4fa7
+	.short	20301                              ; 0x4f4d
+	.short	32622                              ; 0x7f6e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.286
 l__unnamed_cfstring_.286:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.285
-	.quad	13                              ; 0xd
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.288:                             ; @.str.288
@@ -9431,18 +9554,23 @@ l__unnamed_cfstring_.289:
 	.quad	l_.str.288
 	.quad	17                              ; 0x11
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.291:                             ; @.str.291
-	.asciz	"Bottom Position"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.291
+l_.str.291:
+	.short	24213                              ; 0x5e95
+	.short	37096                              ; 0x90e8
+	.short	20301                              ; 0x4f4d
+	.short	32622                              ; 0x7f6e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.292
 l__unnamed_cfstring_.292:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.291
-	.quad	15                              ; 0xf
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.294:                             ; @.str.294
@@ -9457,18 +9585,23 @@ l__unnamed_cfstring_.295:
 	.quad	l_.str.294
 	.quad	16                              ; 0x10
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.297:                             ; @.str.297
-	.asciz	"Right Position"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.297
+l_.str.297:
+	.short	21491                              ; 0x53f3
+	.short	20391                              ; 0x4fa7
+	.short	20301                              ; 0x4f4d
+	.short	32622                              ; 0x7f6e
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.298
 l__unnamed_cfstring_.298:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.297
-	.quad	14                              ; 0xe
+	.quad	4
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.300:                             ; @.str.300
@@ -9483,18 +9616,25 @@ l__unnamed_cfstring_.301:
 	.quad	l_.str.300
 	.quad	15                              ; 0xf
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.303:                             ; @.str.303
-	.asciz	"Dot X Offset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.303
+l_.str.303:
+	.short	22278                              ; 0x5706
+	.short	28857                              ; 0x70b9
+	.short	27178                              ; 0x6a2a
+	.short	21521                              ; 0x5411
+	.short	20559                              ; 0x504f
+	.short	31227                              ; 0x79fb
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.304
 l__unnamed_cfstring_.304:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.303
-	.quad	12                              ; 0xc
+	.quad	6
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.306:                             ; @.str.306
@@ -9509,18 +9649,25 @@ l__unnamed_cfstring_.307:
 	.quad	l_.str.306
 	.quad	15                              ; 0xf
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.309:                             ; @.str.309
-	.asciz	"Dot Y Offset"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.309
+l_.str.309:
+	.short	22278                              ; 0x5706
+	.short	28857                              ; 0x70b9
+	.short	32437                              ; 0x7eb5
+	.short	21521                              ; 0x5411
+	.short	20559                              ; 0x504f
+	.short	31227                              ; 0x79fb
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.310
 l__unnamed_cfstring_.310:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.309
-	.quad	12                              ; 0xc
+	.quad	6
 
 .zerofill __DATA,__bss,_sharedInstance.token,8,3 ; @sharedInstance.token
 .zerofill __DATA,__bss,_sharedInstance.manager,8,3 ; @sharedInstance.manager
