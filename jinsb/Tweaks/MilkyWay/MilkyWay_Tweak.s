@@ -10008,18 +10008,25 @@ l__unnamed_cfstring_.406:
 	.quad	l_.str.405
 	.quad	26                              ; 0x1a
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.408:                             ; @.str.408
-	.asciz	"Open in Window"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.408
+l_.str.408:
+	.short	22312                              ; 0x5728
+	.short	31383                              ; 0x7a97
+	.short	21475                              ; 0x53e3
+	.short	20013                              ; 0x4e2d
+	.short	25171                              ; 0x6253
+	.short	24320                              ; 0x5f00
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.409
 l__unnamed_cfstring_.409:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.408
-	.quad	14                              ; 0xe
+	.quad	6
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.410:              ; @OBJC_METH_VAR_NAME_.410
