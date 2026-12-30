@@ -3152,18 +3152,21 @@ l_OBJC_METH_VAR_NAME_.52:               ; @OBJC_METH_VAR_NAME_.52
 _OBJC_SELECTOR_REFERENCES_.53:
 	.quad	l_OBJC_METH_VAR_NAME_.52
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.55:                              ; @.str.55
-	.asciz	"Dismiss"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.55
+l_.str.55:
+	.short	20851                              ; 0x5173
+	.short	38381                              ; 0x95ed
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.56
 l__unnamed_cfstring_.56:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.55
-	.quad	7                               ; 0x7
+	.quad	2
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.57:               ; @OBJC_METH_VAR_NAME_.57
@@ -3204,18 +3207,33 @@ _OBJC_SELECTOR_REFERENCES_.63:
 _OBJC_IVAR_$_ARISplashViewController._ren:
 	.long	40                              ; 0x28
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.65:                              ; @.str.65
-	.asciz	"made with love by ren7995"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.65
+l_.str.65:
+	.short	30001                              ; 0x7531
+	.short	32                              ; 0x20
+	.short	114                              ; 0x72
+	.short	101                              ; 0x65
+	.short	110                              ; 0x6e
+	.short	55                              ; 0x37
+	.short	57                              ; 0x39
+	.short	57                              ; 0x39
+	.short	53                              ; 0x35
+	.short	32                              ; 0x20
+	.short	29992                              ; 0x7528
+	.short	24515                              ; 0x5fc3
+	.short	21046                              ; 0x5236
+	.short	20316                              ; 0x4f5c
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.66
 l__unnamed_cfstring_.66:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.65
-	.quad	25                              ; 0x19
+	.quad	14
 
 	.section	__DATA,__rl_clsrefs,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @"OBJC_CLASSLIST_REFERENCES_$_.67"
