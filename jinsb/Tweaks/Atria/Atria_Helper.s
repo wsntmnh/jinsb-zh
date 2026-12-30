@@ -2728,18 +2728,23 @@ _OBJC_SELECTOR_REFERENCES_.54:
 _OBJC_CLASSLIST_REFERENCES_$_.55:
 	.quad	_OBJC_CLASS_$_ARISplashViewController
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.57:                              ; @.str.57
-	.asciz	"Getting started"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.57
+l_.str.57:
+	.short	20837                              ; 0x5165
+	.short	38376                              ; 0x95e8
+	.short	25351                              ; 0x6307
+	.short	21335                              ; 0x5357
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.58
 l__unnamed_cfstring_.58:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.57
-	.quad	15                              ; 0xf
+	.quad	4
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.59:               ; @OBJC_METH_VAR_NAME_.59
@@ -2750,18 +2755,36 @@ l_OBJC_METH_VAR_NAME_.59:               ; @OBJC_METH_VAR_NAME_.59
 _OBJC_SELECTOR_REFERENCES_.60:
 	.quad	l_OBJC_METH_VAR_NAME_.59
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.62:                              ; @.str.62
-	.asciz	"3D touch an icon or triple tap your wallpaper to edit layout"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.62
+l_.str.62:
+	.short	29992                              ; 0x7528
+	.short	21147                              ; 0x529b
+	.short	25353                              ; 0x6309
+	.short	21387                              ; 0x538b
+	.short	22270                              ; 0x56fe
+	.short	26631                              ; 0x6807
+	.short	65292                              ; 0xff0c
+	.short	25110                              ; 0x6216
+	.short	19977                              ; 0x4e09
+	.short	20987                              ; 0x51fb
+	.short	22721                              ; 0x58c1
+	.short	32440                              ; 0x7eb8
+	.short	26469                              ; 0x6765
+	.short	32534                              ; 0x7f16
+	.short	36753                              ; 0x8f91
+	.short	24067                              ; 0x5e03
+	.short	23616                              ; 0x5c40
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.63
 l__unnamed_cfstring_.63:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.62
-	.quad	60                              ; 0x3c
+	.quad	17
 
 	.section	__DATA,__rl_clsrefs,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @"OBJC_CLASSLIST_REFERENCES_$_.64"
@@ -2821,18 +2844,35 @@ l_OBJC_METH_VAR_NAME_.75:               ; @OBJC_METH_VAR_NAME_.75
 _OBJC_SELECTOR_REFERENCES_.76:
 	.quad	l_OBJC_METH_VAR_NAME_.75
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.78:                              ; @.str.78
-	.asciz	"Drag the slider on the editor to see changes in real-time"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.78
+l_.str.78:
+	.short	25302                              ; 0x62d6
+	.short	21160                              ; 0x52a8
+	.short	32534                              ; 0x7f16
+	.short	36753                              ; 0x8f91
+	.short	22120                              ; 0x5668
+	.short	20013                              ; 0x4e2d
+	.short	30340                              ; 0x7684
+	.short	28369                              ; 0x6ed1
+	.short	22359                              ; 0x5757
+	.short	65292                              ; 0xff0c
+	.short	23454                              ; 0x5b9e
+	.short	26102                              ; 0x65f6
+	.short	26597                              ; 0x67e5
+	.short	30475                              ; 0x770b
+	.short	21464                              ; 0x53d8
+	.short	21270                              ; 0x5316
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.79
 l__unnamed_cfstring_.79:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.78
-	.quad	57                              ; 0x39
+	.quad	16
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.81:                              ; @.str.81
@@ -2847,18 +2887,39 @@ l__unnamed_cfstring_.82:
 	.quad	l_.str.81
 	.quad	19                              ; 0x13
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.84:                              ; @.str.84
-	.asciz	"Tap the label underneath the slider and type in a value for precise control"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.84
+l_.str.84:
+	.short	28857                              ; 0x70b9
+	.short	25353                              ; 0x6309
+	.short	28369                              ; 0x6ed1
+	.short	22359                              ; 0x5757
+	.short	19979                              ; 0x4e0b
+	.short	26041                              ; 0x65b9
+	.short	30340                              ; 0x7684
+	.short	26631                              ; 0x6807
+	.short	31614                              ; 0x7b7e
+	.short	24182                              ; 0x5e76
+	.short	36755                              ; 0x8f93
+	.short	20837                              ; 0x5165
+	.short	25968                              ; 0x6570
+	.short	20540                              ; 0x503c
+	.short	65292                              ; 0xff0c
+	.short	21487                              ; 0x53ef
+	.short	31934                              ; 0x7cbe
+	.short	30830                              ; 0x786e
+	.short	25511                              ; 0x63a7
+	.short	21046                              ; 0x5236
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.85
 l__unnamed_cfstring_.85:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.84
-	.quad	75                              ; 0x4b
+	.quad	20
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.87:                              ; @.str.87
@@ -2873,18 +2934,39 @@ l__unnamed_cfstring_.88:
 	.quad	l_.str.87
 	.quad	13                              ; 0xd
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.90:                              ; @.str.90
-	.asciz	"Tap this icon on the editor to edit layout for the current page only"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.90
+l_.str.90:
+	.short	28857                              ; 0x70b9
+	.short	25353                              ; 0x6309
+	.short	32534                              ; 0x7f16
+	.short	36753                              ; 0x8f91
+	.short	22120                              ; 0x5668
+	.short	20013                              ; 0x4e2d
+	.short	30340                              ; 0x7684
+	.short	27492                              ; 0x6b64
+	.short	22270                              ; 0x56fe
+	.short	26631                              ; 0x6807
+	.short	65292                              ; 0xff0c
+	.short	21482                              ; 0x53ea
+	.short	32534                              ; 0x7f16
+	.short	36753                              ; 0x8f91
+	.short	24403                              ; 0x5f53
+	.short	21069                              ; 0x524d
+	.short	39029                              ; 0x9875
+	.short	30340                              ; 0x7684
+	.short	24067                              ; 0x5e03
+	.short	23616                              ; 0x5c40
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.91
 l__unnamed_cfstring_.91:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.90
-	.quad	68                              ; 0x44
+	.quad	20
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.93:                              ; @.str.93
@@ -2899,18 +2981,40 @@ l__unnamed_cfstring_.94:
 	.quad	l_.str.93
 	.quad	3                               ; 0x3
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.96:                              ; @.str.96
-	.asciz	"See the preference pane in the Settings app for even more options"
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.96
+l_.str.96:
+	.short	22312                              ; 0x5728
+	.short	8220                              ; 0x201c
+	.short	35774                              ; 0x8bbe
+	.short	32622                              ; 0x7f6e
+	.short	8221                              ; 0x201d
+	.short	24212                              ; 0x5e94
+	.short	29992                              ; 0x7528
+	.short	30340                              ; 0x7684
+	.short	20559                              ; 0x504f
+	.short	22909                              ; 0x597d
+	.short	35774                              ; 0x8bbe
+	.short	32622                              ; 0x7f6e
+	.short	38754                              ; 0x9762
+	.short	26495                              ; 0x677f
+	.short	20013                              ; 0x4e2d
+	.short	36824                              ; 0x8fd8
+	.short	26377                              ; 0x6709
+	.short	26356                              ; 0x66f4
+	.short	22810                              ; 0x591a
+	.short	36873                              ; 0x9009
+	.short	39033                              ; 0x9879
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.97
 l__unnamed_cfstring_.97:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.96
-	.quad	65                              ; 0x41
+	.quad	21
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.99:                              ; @.str.99
@@ -2938,18 +3042,45 @@ l__unnamed_cfstring_.103:
 	.quad	l_.str.102
 	.quad	4                               ; 0x4
 
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.105:                             ; @.str.105
-	.asciz	"If you encounter a bug, don't hesitate to report it! Please include your device and iOS version."
+	.section	__TEXT,__ustring
+	.p2align	1, 0x0                          ; @l_.str.105
+l_.str.105:
+	.short	22914                              ; 0x5982
+	.short	36935                              ; 0x9047
+	.short	38382                              ; 0x95ee
+	.short	39064                              ; 0x9898
+	.short	65292                              ; 0xff0c
+	.short	27426                              ; 0x6b22
+	.short	36814                              ; 0x8fce
+	.short	21453                              ; 0x53cd
+	.short	39304                              ; 0x9988
+	.short	65281                              ; 0xff01
+	.short	35831                              ; 0x8bf7
+	.short	38468                              ; 0x9644
+	.short	19978                              ; 0x4e0a
+	.short	35774                              ; 0x8bbe
+	.short	22791                              ; 0x5907
+	.short	22411                              ; 0x578b
+	.short	21495                              ; 0x53f7
+	.short	21644                              ; 0x548c
+	.short	32                              ; 0x20
+	.short	105                              ; 0x69
+	.short	79                              ; 0x4f
+	.short	83                              ; 0x53
+	.short	32                              ; 0x20
+	.short	29256                              ; 0x7248
+	.short	26412                              ; 0x672c
+	.short	12290                              ; 0x3002
+	.short	0                              ; 0x0
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.106
 l__unnamed_cfstring_.106:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
-	.long	1992                            ; 0x7c8
+	.long	2000							; 0x7d0
 	.space	4
 	.quad	l_.str.105
-	.quad	96                              ; 0x60
+	.quad	26
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.108:                             ; @.str.108
