@@ -8,6 +8,12 @@
 #import <mach/mach.h>
 #import <mach/mach_time.h>
 
+// zh build: the iOS 27 SDK the author used has HOST_VM_INFO64_COUNT == 0x68;
+ // the SDK on the build runner is older and its vm_statistics64 is a different
+ // size, so pin the count (and buffer sizes) to the runtime value 0x68.
+#undef HOST_VM_INFO64_COUNT
+#define HOST_VM_INFO64_COUNT 0x68
+
 @interface KRWContext (ExtBulk)
 - (void)releaseObservedLoadResult:(nullable KRWModelLoadResult *)result;
 @end
