@@ -1,6 +1,6 @@
 # jinsb
 
-iOS 27.0 - 27.2.1.
+iOS 27.0 - 27.2.1, and the betas from 27.0 beta 3 to 27.2.
 
 **Does not work in LiveContainer** (it converts the app to arm64). Install the IPA directly, with a signing tool that keeps arm64e.
 
