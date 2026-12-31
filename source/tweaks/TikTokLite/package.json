@@ -1,0 +1,17 @@
+{
+  "id": "com.34306.tiktoklite",
+  "name": "TikTok Lite（TikTok去广告）",
+  "version": "1.0",
+  "author": "34306",
+  "section": "应用",
+  "app": "com.ss.iphone.ugc.Ame",
+  "description": "For You 信息流无广告。",
+  "prefs": [
+    {
+      "key": "noads",
+      "title": "视频之间无广告",
+      "kind": "switch",
+      "default": true
+    }
+  ]
+}

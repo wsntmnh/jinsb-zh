@@ -1,0 +1,17 @@
+{
+  "id": "com.34306.xlite",
+  "name": "X Lite（X去推广）",
+  "version": "1.0",
+  "author": "34306, after NeoFreeBird (GPL-3.0)",
+  "section": "应用",
+  "app": "com.atebits.Tweetie2",
+  "description": "时间线、搜索和回复中无推广帖子。",
+  "prefs": [
+    {
+      "key": "noads",
+      "title": "无推广帖子",
+      "kind": "switch",
+      "default": true
+    }
+  ]
+}

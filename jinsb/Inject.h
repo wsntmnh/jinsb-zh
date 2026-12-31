@@ -13,3 +13,10 @@ extern mach_port_t g_inj_excport;           // receives EXC_BAD_ACCESS of Spring
 extern uint64_t g_inj_excname;              // name, inside SpringBoard, of its own exception port for the main thread
 extern uint64_t g_inj_main_thread_port;     // name of the main thread's port inside SpringBoard
 extern uint64_t g_inj_sbpid; extern int g_inj_ready;
+uint32_t inj_state_flags(uint32_t flags);   // flags of a thread state that goes back to the target
+
+// An ordinary app as the target (AppEngine/): called before inject_bootstrap(). `executable` is the name of its process.
+void inject_set_target(NSString *executable, NSString *bundle, NSString *container, int arm64e);
+int inject_app_channel(void);               // after the kernel session, once the app is opened: 0 = channel and exception port stand
+int inj_target_alive(void);                 // 0 = the app's process has ended
+NSString *inj_target_bundle(void);          // nil = SpringBoard

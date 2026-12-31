@@ -30,7 +30,11 @@
 #include <stdarg.h>
 
 extern void app_log(const char *line);
-static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); app_log(s.UTF8String); }
+static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); 
+#ifdef RL_APP_ENGINE
+    s = [s stringByReplacingOccurrencesOfString:@"SpringBoard" withString:@"the app"];
+#endif
+    app_log(s.UTF8String); }
 
 #define USTRIP 0x7fffffffffull
 #define SLOT(i) (0x1000u + 0x1000u * (i))       // +0 VAR {fn, retbuf, frame, size}, +0x100 R0, +0x200 frame, +0x800 return registers
@@ -187,6 +191,9 @@ int pump_run(Pump *p, int n, int timeout_ms) {
         if ((++spins & 31) && now - t0 < watch) { __asm__ volatile("yield"); continue; }
         now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         if (now - t0 < watch) continue;
+#ifdef RL_APP_ENGINE        // the app may be asleep in the background: a turn waits until it runs again, or has ended
+        if (now - t0 > 1000000000ull) { extern int inj_target_alive(void); if (!inj_target_alive()) return -1; usleep(now - t0 > 10000000000ull ? 20000 : 2000); continue; }
+#endif
         if (now - t0 > (uint64_t)timeout_ms * 1000000ull) { L(@"[PUMP] %s: no answer within %d ms", p->name, timeout_ms); return -1; }
         usleep(patient >= 5 ? 3000 : patient ? 1000 : now - t0 < 20000000 ? 50 : 500);
     }

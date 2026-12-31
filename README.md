@@ -32,6 +32,17 @@ iOS 27.0 - 27.2.1, and the betas from 27.0 beta 3 to 27.2.
 | LabelFade | fades or hides the names under the icons |
 | NoPageDots | hides the page dots |
 
+## Tweaks for apps
+
+In the Apps tab: choose the app and tap Inject. It lasts until the app is closed.
+
+| tweak | what it does |
+|---|---|
+| Facebook Plus Lite | no ads in posts and Reels, stories seen anonymously, tabs hidden |
+| YouTube Lite | no ads, playback in the background |
+| X Lite | no promoted posts |
+| TikTok Lite | no ads in For You |
+
 A source of your own: `source_template/`.
 
 ## Build

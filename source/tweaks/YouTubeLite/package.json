@@ -1,0 +1,23 @@
+{
+  "id": "com.34306.youtubelite",
+  "name": "YouTube Lite（YouTube去广告）",
+  "version": "1.0",
+  "author": "34306, after YouTube-X by PoomSmart and YouMod by Tonwalter888",
+  "section": "应用",
+  "app": "com.google.ios.youtube",
+  "description": "视频前和视频内无广告，信息流和搜索无广告，支持后台播放。",
+  "prefs": [
+    {
+      "key": "noads",
+      "title": "无广告",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "background",
+      "title": "后台播放",
+      "kind": "switch",
+      "default": true
+    }
+  ]
+}

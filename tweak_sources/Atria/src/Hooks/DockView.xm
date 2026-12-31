@@ -128,7 +128,10 @@ static SBFloatingDockController *fdController;
 
 %new
 - (void)_atriaUpdateDockForSettingsChanged {
-    self.backgroundView.layer.opacity = [[ARITweakManager sharedInstance] floatValueForKey:@"dock_bg"];
+    // iOS 27: the floating dock has no background view any more (its platter carries the glass)
+    static int hasBackground = -1;
+    if(hasBackground < 0) hasBackground = [self respondsToSelector:@selector(backgroundView)] ? 1 : 0;
+    if(hasBackground) self.backgroundView.layer.opacity = [[ARITweakManager sharedInstance] floatValueForKey:@"dock_bg"];
 }
 
 - (void)didMoveToSuperview {

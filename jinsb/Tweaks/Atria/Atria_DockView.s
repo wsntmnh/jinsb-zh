@@ -264,7 +264,7 @@ Lcst_end1:
 	.p2align	2, 0x0
                                         ; -- End function
 	.section	__TEXT,__literal8,8byte_literals
-	.p2align	3, 0x0                          ; -- Begin function _ZL24_logosLocalCtor_c06e14ffiPPcS0_
+	.p2align	3, 0x0                          ; -- Begin function _ZL24_logosLocalCtor_4e21df64iPPcS0_
 lCPI2_0:
 	.byte	118                             ; 0x76
 	.byte	64                              ; 0x40
@@ -285,7 +285,7 @@ lCPI2_1:
 	.space	1
 	.section	__TEXT,__text,regular,pure_instructions
 	.p2align	2
-__ZL24_logosLocalCtor_c06e14ffiPPcS0_:  ; @_ZL24_logosLocalCtor_c06e14ffiPPcS0_
+__ZL24_logosLocalCtor_4e21df64iPPcS0_:  ; @_ZL24_logosLocalCtor_4e21df64iPPcS0_
 Lfunc_begin2:
 	.cfi_startproc
 	.cfi_personality 155, ___gxx_personality_v0
@@ -2211,6 +2211,12 @@ Lfunc_begin14:
 	.cfi_offset b8, -56
 	.cfi_offset b9, -64
 	mov	x20, x0
+	adrp	x19, __ZZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selectorE13hasBackground@PAGE
+	ldr	w8, [x19, __ZZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selectorE13hasBackground@PAGEOFF]
+	tbnz	w8, #31, LBB15_7
+; %bb.1:
+	cbz	w8, LBB15_8
+LBB15_2:
 Lloh208:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
 Lloh209:
@@ -2234,7 +2240,7 @@ Lloh215:
 	add	x2, x2, l__unnamed_cfstring_.55@PAGEOFF
 	bl	_objc_msgSend
 Ltmp115:
-; %bb.1:
+; %bb.3:
 	mov.16b	v8, v0
 Lloh216:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.75@PAGE
@@ -2246,7 +2252,7 @@ Ltmp116:
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 Ltmp117:
-; %bb.2:
+; %bb.4:
 	mov	x20, x0
 Lloh218:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.77@PAGE
@@ -2257,7 +2263,7 @@ Ltmp119:
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 Ltmp120:
-; %bb.3:
+; %bb.5:
 	mov	x21, x0
 Lloh220:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.79@PAGE
@@ -2267,7 +2273,7 @@ Ltmp122:
 	mov.16b	v0, v8
 	bl	_objc_msgSend
 Ltmp123:
-; %bb.4:
+; %bb.6:
 	mov	x0, x21
 	bl	_objc_release
 	mov	x0, x20
@@ -2283,24 +2289,40 @@ Ltmp123:
 	brk	#0xc471
 Ltmp150:
 	b	_objc_release
-LBB15_5:
+LBB15_7:
+Lloh222:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.75@PAGE
+Lloh223:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.75@PAGEOFF]
+	mov	x0, x20
+	bl	_objc_opt_respondsToSelector
+	and	w8, w0, #0x1
+	str	w8, [x19, __ZZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selectorE13hasBackground@PAGEOFF]
+	cbnz	w8, LBB15_2
+LBB15_8:
+	ldp	x29, x30, [sp, #48]             ; 16-byte Folded Reload
+	ldp	x20, x19, [sp, #32]             ; 16-byte Folded Reload
+	ldp	x22, x21, [sp, #16]             ; 16-byte Folded Reload
+	ldp	d9, d8, [sp], #64               ; 16-byte Folded Reload
+	retab
+LBB15_9:
 Ltmp124:
 	mov	x1, x21
 	mov	x21, x0
 	mov	x0, x1
 	bl	_objc_release
-	b	LBB15_7
-LBB15_6:
+	b	LBB15_11
+LBB15_10:
 Ltmp121:
 	mov	x21, x0
-LBB15_7:
+LBB15_11:
 	mov	x0, x20
 	bl	_objc_release
-	b	LBB15_9
-LBB15_8:
+	b	LBB15_13
+LBB15_12:
 Ltmp118:
 	mov	x21, x0
-LBB15_9:
+LBB15_13:
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x21
@@ -2313,6 +2335,7 @@ LBB15_9:
 	.loh AdrpLdr	Lloh216, Lloh217
 	.loh AdrpLdr	Lloh218, Lloh219
 	.loh AdrpLdr	Lloh220, Lloh221
+	.loh AdrpLdr	Lloh222, Lloh223
 Lfunc_end14:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -2362,14 +2385,14 @@ __ZL62_logos_method$_ungrouped$SBFloatingDockView$didMoveToSuperviewP18SBFloatin
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
 	mov	x19, x0
-Lloh222:
+Lloh224:
 	adrp	x8, __ZL60_logos_orig$_ungrouped$SBFloatingDockView$didMoveToSuperview@PAGE
-Lloh223:
+Lloh225:
 	ldr	x8, [x8, __ZL60_logos_orig$_ungrouped$SBFloatingDockView$didMoveToSuperview@PAGEOFF]
 	blraaz	x8
-Lloh224:
+Lloh226:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
-Lloh225:
+Lloh227:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.16@PAGEOFF]
 	mov	x0, x19
 	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
@@ -2380,8 +2403,8 @@ Lloh225:
 	brk	#0xc471
 Ltmp151:
 	b	_objc_msgSend
+	.loh AdrpLdr	Lloh226, Lloh227
 	.loh AdrpLdr	Lloh224, Lloh225
-	.loh AdrpLdr	Lloh222, Lloh223
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function _ZL69_logos_method$_ungrouped$SBFloatingDockView$traitCollectionDidChange$P18SBFloatingDockViewP13objc_selectorP17UITraitCollection
@@ -2408,9 +2431,9 @@ Lfunc_begin15:
 	mov	x0, x2
 	bl	_objc_retain
 	mov	x19, x0
-Lloh226:
+Lloh228:
 	adrp	x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockView$traitCollectionDidChange$@PAGE
-Lloh227:
+Lloh229:
 	ldr	x8, [x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockView$traitCollectionDidChange$@PAGEOFF]
 Ltmp125:
 	mov	x0, x20
@@ -2419,13 +2442,13 @@ Ltmp125:
 	blraaz	x8
 Ltmp126:
 ; %bb.1:
-Lloh228:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
-Lloh229:
-	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.16@PAGEOFF]
 Lloh230:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.59@PAGE
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.16@PAGE
 Lloh231:
+	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.16@PAGEOFF]
+Lloh232:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.59@PAGE
+Lloh233:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.59@PAGEOFF]
 Ltmp127:
 	movi.2d	v0, #0000000000000000
@@ -2451,10 +2474,10 @@ Ltmp129:
 	bl	_objc_release
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh226, Lloh227
-	.loh AdrpLdr	Lloh230, Lloh231
-	.loh AdrpAdrp	Lloh228, Lloh230
 	.loh AdrpLdr	Lloh228, Lloh229
+	.loh AdrpLdr	Lloh232, Lloh233
+	.loh AdrpAdrp	Lloh230, Lloh232
+	.loh AdrpLdr	Lloh230, Lloh231
 Lfunc_end15:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -2512,13 +2535,13 @@ Lfunc_begin16:
 	mov	x0, x2
 	bl	_objc_retain
 	mov	x19, x0
-Lloh232:
-	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-Lloh233:
-	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
 Lloh234:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
+	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
 Lloh235:
+	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
+Lloh236:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.2@PAGE
+Lloh237:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.2@PAGEOFF]
 Ltmp130:
 	bl	_objc_msgSend
@@ -2527,22 +2550,22 @@ Ltmp130:
 Ltmp131:
 ; %bb.1:
 	mov	x22, x0
-Lloh236:
+Lloh238:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.57@PAGE
-Lloh237:
+Lloh239:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.57@PAGEOFF]
 Ltmp132:
-Lloh238:
+Lloh240:
 	adrp	x2, l__unnamed_cfstring_.55@PAGE
-Lloh239:
+Lloh241:
 	add	x2, x2, l__unnamed_cfstring_.55@PAGEOFF
 	bl	_objc_msgSend
 Ltmp133:
 ; %bb.2:
 	mov.16b	v8, v0
-Lloh240:
+Lloh242:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.77@PAGE
-Lloh241:
+Lloh243:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.77@PAGEOFF]
 Ltmp134:
 	mov	x0, x19
@@ -2552,9 +2575,9 @@ Ltmp134:
 Ltmp135:
 ; %bb.3:
 	mov	x23, x0
-Lloh242:
+Lloh244:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.79@PAGE
-Lloh243:
+Lloh245:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.79@PAGEOFF]
 Ltmp137:
 	mov.16b	v0, v8
@@ -2565,9 +2588,9 @@ Ltmp138:
 	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
-Lloh244:
+Lloh246:
 	adrp	x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockPlatterView$setBackgroundView$@PAGE
-Lloh245:
+Lloh247:
 	ldr	x8, [x8, __ZL67_logos_orig$_ungrouped$SBFloatingDockPlatterView$setBackgroundView$@PAGEOFF]
 Ltmp140:
 	mov	x0, x21
@@ -2609,14 +2632,14 @@ LBB18_10:
 	bl	_objc_release
 	mov	x0, x20
 	bl	__Unwind_Resume
-	.loh AdrpLdr	Lloh234, Lloh235
-	.loh AdrpAdrp	Lloh232, Lloh234
-	.loh AdrpLdr	Lloh232, Lloh233
-	.loh AdrpAdd	Lloh238, Lloh239
 	.loh AdrpLdr	Lloh236, Lloh237
-	.loh AdrpLdr	Lloh240, Lloh241
+	.loh AdrpAdrp	Lloh234, Lloh236
+	.loh AdrpLdr	Lloh234, Lloh235
+	.loh AdrpAdd	Lloh240, Lloh241
+	.loh AdrpLdr	Lloh238, Lloh239
 	.loh AdrpLdr	Lloh242, Lloh243
 	.loh AdrpLdr	Lloh244, Lloh245
+	.loh AdrpLdr	Lloh246, Lloh247
 Lfunc_end16:
 	.cfi_endproc
 	.section	__TEXT,__gcc_except_tab
@@ -3025,6 +3048,11 @@ l_OBJC_METH_VAR_NAME_.72:               ; @OBJC_METH_VAR_NAME_.72
 _OBJC_SELECTOR_REFERENCES_.73:
 	.quad	l_OBJC_METH_VAR_NAME_.72
 
+	.section	__DATA,__data
+	.p2align	2, 0x0                          ; @"_ZZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selectorE13hasBackground"
+__ZZL78_logos_method$_ungrouped$SBFloatingDockView$_atriaUpdateDockForSettingsChangedP18SBFloatingDockViewP13objc_selectorE13hasBackground:
+	.long	4294967295                      ; 0xffffffff
+
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.74:               ; @OBJC_METH_VAR_NAME_.74
 	.asciz	"backgroundView"
@@ -3055,7 +3083,7 @@ _OBJC_SELECTOR_REFERENCES_.79:
 	.section	__DATA,__rl_ctors,regular,no_dead_strip
 	.p2align	3, 0x0
 	.quad	l_rl_tweak_name
-	.quad	__ZL24_logosLocalCtor_c06e14ffiPPcS0_
+	.quad	__ZL24_logosLocalCtor_4e21df64iPPcS0_
 	.section	__DATA,__objc_imageinfo,regular,no_dead_strip
 L_OBJC_IMAGE_INFO:
 	.long	0

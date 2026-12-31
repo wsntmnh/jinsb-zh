@@ -3,6 +3,7 @@
 #import "Prefs.h"
 #import "Bridge.h"
 #import "Script.h"
+#import "AppInject.h"
 #import <CommonCrypto/CommonDigest.h>
 
 NSString *const SourcesChanged = @"SourcesChanged";
@@ -119,14 +120,32 @@ void sources_refresh(void (^done)(void)) {
 }
 
 // ---------------- installed packages ----------------
+NSComparisonResult sources_compare_versions(NSString *a, NSString *b);
 static NSString *installed_path(NSString *identifier) { return [folder(@"installed") stringByAppendingPathComponent:[identifier stringByAppendingString:@".json"]]; }
 NSDictionary *sources_installed_package(NSString *identifier) {
     if (!valid_id(identifier)) return nil;
     NSData *d = [NSData dataWithContentsOfFile:installed_path(identifier)]; NSDictionary *p = d ? [NSJSONSerialization JSONObjectWithData:d options:0 error:nil] : nil;
     return [p isKindOfClass:NSDictionary.class] && [text(p[@"id"]) isEqualToString:identifier] && text(p[@"script"]) ? p : nil;
 }
+// The tweaks for apps that come with jinsb are there from the start: they do nothing until the user injects that app.
+// One that the user removed stays away; one that is there gets the version of this jinsb.
+static void ready_made(void) {
+    static dispatch_once_t once; dispatch_once(&once, ^{
+        NSUserDefaults *d = NSUserDefaults.standardUserDefaults; NSMutableArray *given = [([d arrayForKey:@"readyMade"] ?: @[]) mutableCopy]; NSDictionary *own = sources_all().firstObject;
+        for (NSDictionary *p in own[@"packages"]) {
+            NSString *identifier = text(p[@"id"]); if (!text(p[@"app"]) || !text(p[@"script"]).length || !rl_device_fits(text(p[@"only"]))) continue;
+            NSDictionary *have = sources_installed_package(identifier); BOOL first = ![given containsObject:identifier];
+            if (have ? sources_compare_versions(p[@"version"], text(have[@"version"])) != NSOrderedDescending : !first) { if (first) [given addObject:identifier]; continue; }
+            NSMutableDictionary *m = [p mutableCopy]; m[@"installed"] = @(NSDate.date.timeIntervalSince1970);
+            NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil]; if (![json writeToFile:installed_path(identifier) atomically:YES]) continue;
+            if (!have) rl_tweak_set(identifier, YES); if (first) [given addObject:identifier];
+            rl_log(@"[SOURCES] %@ %@ comes with jinsb", identifier, p[@"version"]);
+        }
+        [d setObject:given forKey:@"readyMade"];
+    });
+}
 NSArray<NSDictionary *> *sources_installed(void) {
-    NSMutableArray *a = [NSMutableArray array];
+    ready_made(); NSMutableArray *a = [NSMutableArray array];
     for (NSString *file in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:folder(@"installed") error:nil] sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)]) {
         NSDictionary *p = [file hasSuffix:@".json"] ? sources_installed_package(file.stringByDeletingPathExtension) : nil; if (p) [a addObject:p]; }
     return [a sortedArrayUsingComparator:^NSComparisonResult(NSDictionary *x, NSDictionary *y) { return [text(x[@"name"]) ?: x[@"id"] caseInsensitiveCompare:text(y[@"name"]) ?: y[@"id"]]; }];
@@ -150,7 +169,7 @@ void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
         NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil];
         if (!json || ![json writeToFile:installed_path(identifier) atomically:YES]) { finish(T(@"The package could not be saved.")); return; }
         rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@", identifier, m[@"version"]);
-        if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ if (!script_is_running(identifier)) script_start(identifier); });
+        if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ if (!tweak_script_is_running(identifier)) tweak_script_set_active(identifier, YES); });
         finish(nil);
     };
     if (text(package[@"script"]).length) { store(package); return; }
@@ -166,7 +185,7 @@ void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
 }
 void sources_uninstall(NSString *identifier) {
     if (!valid_id(identifier)) return;
-    script_set_active(identifier, NO);
+    tweak_script_set_active(identifier, NO);
     [NSFileManager.defaultManager removeItemAtPath:installed_path(identifier) error:nil];
     rl_log(@"[SOURCES] removed %@", identifier); changed();
 }

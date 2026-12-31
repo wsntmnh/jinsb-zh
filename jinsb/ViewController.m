@@ -13,19 +13,29 @@ extern int inject_bootstrap(void);  // Inject.m
 extern int g_inj_local; extern int inject_local(void); extern int g_inj_ready; extern void rl_selftest(void);
 static void inject_hook(void) { int r = inject_bootstrap(); app_log(r == 2 ? "[INJ] RESULT: target threads armed" : r ? "[INJ] RESULT: bootstrap failed" : "[INJ] RESULT: SpringBoard call channel ready"); }
 
+#include <pthread.h>
+#include <sys/stat.h>
+#define LOG_MAX 4000000
 NSString *const AppLogDidChange = @"AppLogDidChange";
 static NSMutableString *gLog; static FILE *gLogFile;
 static NSString *Docs(void) { return NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject; }
 void app_log(const char *line) {
-    static dispatch_once_t once; dispatch_once(&once, ^{ gLog = [NSMutableString string]; gLogFile = fopen([Docs() stringByAppendingPathComponent:@"jinsb_log.txt"].fileSystemRepresentation, "a"); });
+    static dispatch_once_t once; dispatch_once(&once, ^{ gLog = [NSMutableString string]; });
+    static pthread_mutex_t fl = PTHREAD_MUTEX_INITIALIZER; pthread_mutex_lock(&fl);
+    if (gLogFile && ftell(gLogFile) > LOG_MAX) { fclose(gLogFile); gLogFile = NULL; }
+    if (!gLogFile) {        // a log that has grown too large becomes jinsb_log_old.txt, in place of the one before it
+        NSString *f = [Docs() stringByAppendingPathComponent:@"jinsb_log.txt"]; struct stat st;
+        if (!stat(f.fileSystemRepresentation, &st) && st.st_size > LOG_MAX) rename(f.fileSystemRepresentation, [Docs() stringByAppendingPathComponent:@"jinsb_log_old.txt"].fileSystemRepresentation);
+        gLogFile = fopen(f.fileSystemRepresentation, "a"); if (gLogFile) fseek(gLogFile, 0, SEEK_END); }
     // lines of the injection are forced to disk: after a kernel panic they are the only record of how far it got
     if (gLogFile) {         // the time, once a minute, on a line of its own
         time_t now = time(NULL); static _Atomic long last; long m = now / 60;
         if (atomic_exchange(&last, m) != m) { struct tm tm; localtime_r(&now, &tm); char t[48]; strftime(t, sizeof t, "[TIME] %Y-%m-%d %H:%M", &tm); fprintf(gLogFile, "%s\n", t); } }
     if (gLogFile) { fprintf(gLogFile, "%s\n", line); fflush(gLogFile); if (!strncmp(line, "[INJ]", 5) || !strncmp(line, "[HOOK]", 6) || !strncmp(line, "[K]", 3) || !strncmp(line, "===", 3)) fcntl(fileno(gLogFile), F_FULLFSYNC); }
+    pthread_mutex_unlock(&fl);
     NSLog(@"[jinsb] %s", line);
     NSString *s = [NSString stringWithUTF8String:line] ?: @"(non-utf8 line)";
-    @synchronized (gLog) { [gLog appendFormat:@"%@\n", s]; }
+    @synchronized (gLog) { [gLog appendFormat:@"%@\n", s]; if (gLog.length > 1500000) [gLog deleteCharactersInRange:NSMakeRange(0, 500000)]; }
     dispatch_async(dispatch_get_main_queue(), ^{ [NSNotificationCenter.defaultCenter postNotificationName:AppLogDidChange object:nil]; });
 }
 NSString *app_log_text(void) { if (!gLog) return @""; @synchronized (gLog) { return [gLog copy]; } }

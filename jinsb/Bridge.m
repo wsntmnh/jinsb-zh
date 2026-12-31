@@ -32,7 +32,11 @@
 #include <mach-o/ldsyms.h>
 
 extern void app_log(const char *line);
-void rl_log(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); app_log(s.UTF8String); }
+void rl_log(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap);
+#ifdef RL_APP_ENGINE
+    s = [NSString stringWithFormat:@"(%@) %@", inj_target_bundle(), [s stringByReplacingOccurrencesOfString:@"SpringBoard" withString:@"the app"]];
+#endif
+    app_log(s.UTF8String); }
 extern const void *_dyld_get_shared_cache_range(size_t *length);
 int g_rl_ready;
 
@@ -559,6 +563,8 @@ static id np_alloc(Class c) { static IMP imp; SEL s = sel_registerName("allocWit
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)sel {
     const char *t = types_for([self rcls], sel); if (!t && ![self twin]) t = types_forwarded(self.remote, [self rcls], sel);
     if (!t) { uint64_t rc = [self rcls]; const char *own = sel_getName(sel);
+        static NSMutableSet *said; static dispatch_once_t once; dispatch_once(&once, ^{ said = [NSMutableSet set]; });       // once for a class and a method: a tweak may ask many times a second
+        NSString *what = [NSString stringWithFormat:@"%llx %s", rc, own]; @synchronized (said) { if ([said containsObject:what]) return nil; if (said.count < 2000) [said addObject:what]; }
         rl_log(@"[BRIDGE] %@ (class %@%s) has no method %s", self, rc ? rl_string(rl_c("class_getName", 1, rc)) : @"?", rc && !rooted_in_nsobject(rc) ? ", not an NSObject" : "", own); return nil; }
     return [NSMethodSignature signatureWithObjCTypes:t];
 }
@@ -613,7 +619,13 @@ static id np_alloc(Class c) { static IMP imp; SEL s = sel_registerName("allocWit
 int rl_start(void) {
     if (!g_inj_ready) return -1; caches(); twins_load();
     static pthread_t t; pthread_create(&t, NULL, rl_hook_thread_main, NULL);
-    g_rl_ready = 1; rl_leftovers_clean(); rl_hooks_install_pending(); rl_tweaks_start(); script_start_all(); return 0;
+    g_rl_ready = 1;
+#ifdef RL_APP_ENGINE        // only scripts run in an app; the compiled tweaks are SpringBoard's
+    rl_hooks_install_pending();
+#else
+    rl_leftovers_clean(); rl_hooks_install_pending(); rl_tweaks_start();
+#endif
+    script_start_all(); return 0;
 }
 
 // ---------------- helpers ----------------
@@ -648,6 +660,16 @@ int rl_keepalive(void) {
     }
 }
 static uint64_t c_retained(const char *fn, uint64_t a0, uint64_t a1) { uint8_t f[RL_FRAME] = {0}, r[RL_FRAME] = {0}; RL_X(f, 0) = a0; RL_X(f, 1) = a1; return rl_raw(pump_fn(fn), f, RL_FRAME, r, 1) ? 0 : RL_X(r, 0); }
+#ifndef RL_APP_ENGINE
+// An app's icon as SpringBoard has it, written as PNG (this app's own request gets the blank icon).
+int rl_app_icon(NSString *bundle, NSString *path) {
+    if (!g_rl_ready || !pump_sym("UIImagePNGRepresentation") || !(rl_m(rl_class("UIImage"), "respondsToSelector:", 1, rl_sel("_applicationIconImageForBundleIdentifier:format:")) & 1)) return -1;
+    NSMutableArray *owned = [NSMutableArray array]; uint64_t ok = 0;
+    uint64_t img = rl_m_retained(rl_class("UIImage"), "_applicationIconImageForBundleIdentifier:format:", 2, rl_export(bundle, owned), 2ull), data = img ? c_retained("UIImagePNGRepresentation", img, 0) : 0;
+    if (data) { ok = rl_m(data, "writeToFile:atomically:", 2, rl_export(path, owned), 1ull) & 1; rl_release_later(data); }
+    if (img) rl_release_later(img); rl_release_owned(owned); return ok ? 0 : -1;
+}
+#endif
 int rl_screenshot(NSString *path) {
     if (!pump_sym("_UICreateScreenUIImage") || !pump_sym("UIImagePNGRepresentation")) { rl_log(@"[BRIDGE] screenshot: UIKit functions missing"); return -1; }
     uint64_t img = rl_c("_UICreateScreenUIImage", 0); if (!img) { rl_log(@"[BRIDGE] screenshot: no image"); return -1; }

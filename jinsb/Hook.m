@@ -36,6 +36,9 @@
 #include <stddef.h>
 
 #define USTRIP 0x7fffffffffull
+#ifndef RL_EP                                           // prefix of this engine's symbols (AppEngine/: the engine is compiled once more for each app it can enter)
+#define RL_EP ""
+#endif
 #define RL_MAXENT 2048
 #define RL_MAXSTUB 256
 #define FA_RET     0x801ull                             // misaligned on purpose (see Inject.m, FA_SLOW): the return address of calls on the parked thread
@@ -49,6 +52,7 @@
 #define DM_REP     0xEB00u
 #define DM_REP2    0xEC80u
 #define DM_MARK    0xEE00u
+#define DM_HELD    0xEE80u                              // the answer "run on unchanged" to the exception this app is working on (see deadman_setup)
 #define BLK_OFF    0x18000u                             // block objects for SpringBoard, in the same file
 #define BLK_SIZE   0x100u
 #define BLK_MAX    96
@@ -63,14 +67,15 @@ typedef struct { mach_msg_header_t h; NDR_record_t ndr; kern_return_t ret; int32
 // One entry per fault address: a hook (MSHookMessageEx), a method whose implementation is local code (a method of a
 // tweak class's twin, %new), or a block handed to SpringBoard.
 enum { E_HOOK, E_METHOD, E_BLOCK };
-typedef struct { uint8_t kind, meta, installed, fam; int stub, hits, slot, gk; char cname[64], sel[128], types[224]; IMP repl; rl_generic_hook gfn; void *gctx; uint64_t rcls, rsel, alias, orig, rmethod, fimp; const rl_layout *lay;
-                 __unsafe_unretained id clsobj; void *blk; } rl_ent;
+typedef struct { uint8_t kind, meta, installed, fam; int stub, hits, off_main, slot, gk; char cname[64], sel[768], types[224]; IMP repl; rl_generic_hook gfn; void *gctx; uint64_t rcls, rsel, alias, orig, rmethod, fimp; const rl_layout *lay;
+                 __unsafe_unretained id clsobj; void *blk; uint64_t pred; int parg; volatile int pon; } rl_ent;      // pred: a filter (rl_hook_filter)
 static rl_ent *g_ent; static int g_nent, g_nstub, g_stub_ent[RL_MAXSTUB], g_armed = 1; static pthread_mutex_t g_entlock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_t g_owner; static int g_depth; static rstate g_entry[MAXDEPTH + 1];
 static xmsg g_cur; static int g_have;                   // the exception SpringBoard's main thread is waiting in
 static xrep g_reply; static int g_reply_pending;        // its answer, sent together with the next receive
 static NSMutableDictionary *g_sigcache;
 static volatile int g_pb_waiters;        // threads waiting for the background pump (the idle hook thread makes room)
+static int g_retk[MAXDEPTH + 1]; static uint64_t g_rettgt[MAXDEPTH + 1]; static volatile int g_dm_gen, g_lost;   // see rl_parked_call
 static void ents(void) { static dispatch_once_t once; dispatch_once(&once, ^{ g_ent = calloc(RL_MAXENT, sizeof(rl_ent)); g_sigcache = [NSMutableDictionary dictionary]; for (int i = 0; i < RL_MAXSTUB; i++) g_stub_ent[i] = -1; }); }
 static int ent_new(void) { ents(); pthread_mutex_lock(&g_entlock); int i = g_nent < RL_MAXENT ? g_nent++ : -1; if (i >= 0) { g_ent[i].gk = -1; g_ent[i].stub = -1; } pthread_mutex_unlock(&g_entlock); if (i < 0) rl_log(@"[HOOK] out of hook entries"); return i; }
 #define NST 1024
@@ -93,6 +98,10 @@ static int xchg_turn(const xrep *rep, int timeout_ms, uint32_t *skr) {
     p->patient = rep ? 0 : g_quiet_turns;      // a plain wait after waits in which nothing came: see pump_run
     int e = pump_run(p, k + 1, timeout_ms + 60000); p->patient = 0; uint32_t kr = e ? 0xffffffffu : *(uint32_t *)pump_ret(p, k); if (!e && rep) *skr = *(uint32_t *)pump_ret(p, 0);
     int r = e ? -1 : !kr ? 0 : kr == MACH_RCV_TIMED_OUT ? 1 : -1;
+    if (!e) {        // what SpringBoard has to send by itself should this app end before it answers
+        xrep *held = (xrep *)(p->L + DM_HELD); int got = !kr && ((xmsg *)buf)->h.msgh_id == 2406; if (got || rep) held->h.msgh_remote_port = MACH_PORT_NULL;
+        if (got) { const xmsg *m = (const xmsg *)buf; memset(held, 0, sizeof *held); held->h.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0); held->h.msgh_size = sizeof *held; held->h.msgh_id = 2506; held->ndr = NDR_record; held->flavor = 6; held->cnt = 68;
+            held->st = m->st; __sync_synchronize(); held->h.msgh_remote_port = m->h.msgh_remote_port; } }
     if (!e && !kr) { memcpy(&g_cur, buf, sizeof g_cur); if (g_cur.h.msgh_id == 2406) g_have = 1; else r = 2;      // 2406 = mach_exception_raise_state
         // From here on this exception is ours to answer. The dead-man switch answers what it finds in this buffer (an
         // exception the pump received but a dead app never read): taking the reply port out of the buffer keeps it
@@ -104,6 +113,8 @@ static int xchg_turn(const xrep *rep, int timeout_ms, uint32_t *skr) {
     return r;
 }
 static uint64_t sg(uint64_t addr, uint32_t flags, int lr);
+static int hook_of(const xmsg *m);
+static void mkrep(xrep *r, kern_return_t ret, const rstate *st);
 static int same_fault(const xmsg *a, const xmsg *b) {      // the same thread state raising the same exception again
     return a->exc == b->exc && a->code[0] == b->code[0] && a->code[1] == b->code[1] && ((a->st.pc ^ b->st.pc) & USTRIP) == 0 && a->st.sp == b->st.sp && a->st.fp == b->st.fp && !memcmp(a->st.x, b->st.x, sizeof a->st.x);
 }
@@ -115,22 +126,69 @@ static int same_fault(const xmsg *a, const xmsg *b) {      // the same thread st
 // it needs is the one that was refused. Until 2026-11-20 this case returned -1 and the newly received exception was
 // dropped: SpringBoard's main thread waited for ever and its watchdog killed SpringBoard a minute later (four times
 // on the iPhone, always after "a reply was not accepted").
+#ifdef RL_APP_ENGINE
+// In an app the exception port is the whole task's: its methods are also called on other threads, and a hook is code
+// for the main thread. A call on another thread is answered at once with the original method (or, for a block, with
+// a function that returns 0), whatever the main thread is waiting for meanwhile.
+static uint64_t g_main_lo, g_main_hi, retzero(void);
+static int foreign(void) { uint64_t sp = g_cur.st.sp & USTRIP; return g_main_hi && !(sp > g_main_lo && sp <= g_main_hi); }
+static int filter_step(xrep *a);
+static int turn(const xrep *rep, int timeout_ms, uint32_t *skr) {
+    int r = xchg_turn(rep, timeout_ms, skr);
+    for (int flt = 0; r == 0; ) {
+        xrep a; uint32_t ignored; flt = filter_step(&a); if (flt) { r = xchg_turn(&a, timeout_ms, &ignored); continue; } if (!foreign()) break; int i = hook_of(&g_cur);
+        if (i >= 0) { rl_ent *h = &g_ent[i]; rstate st = g_cur.st; uint32_t fl = st.flags; uint64_t to = h->orig ? h->orig : retzero();
+            if (!h->off_main++) rl_log(@"[HOOK] %c[%s %s] is also called on other threads: the original runs there", h->meta ? '+' : '-', h->cname, h->sel);
+            st.pc = sg(to & USTRIP, fl, 0); st.lr = sg(st.lr & USTRIP, fl, 1); st.flags = inj_state_flags(fl); mkrep(&a, KERN_SUCCESS, &st); }
+        else { rl_log(@"[HOOK] exception %d (codes 0x%llx 0x%llx) at pc 0x%llx on another thread is not a hook - passing it on", g_cur.exc, g_cur.code[0], g_cur.code[1], g_cur.st.pc & USTRIP); mkrep(&a, KERN_FAILURE, NULL); }
+        r = xchg_turn(&a, timeout_ms, &ignored);
+    }
+    return r;
+}
+// A filter: before the original runs, one array argument is replaced by [array filteredArrayUsingPredicate:pred]. The
+// thread that called the method does that itself, whichever it is: its fault is answered with a call to
+// ___invoking___(objc_msgSend, ...), which "returns" to FA_FLT; that second fault is answered with the registers of the
+// first one, the new array in its place and pc at the original. No local code and no other thread takes part.
+#define FA_FLT 0x805ull
+#define NFLT 4
+static struct { int used, ent; uint64_t sp; rstate E; } g_flt[NFLT]; static uint64_t g_flt_send, g_flt_sel;
+static int filter_step(xrep *a) {
+    if (g_cur.exc != EXC_BAD_ACCESS) return 0; uint8_t *L = g_pumpB.L + PARK(0); uint64_t T = g_pumpB.T + PARK(0); uint32_t fl = g_cur.st.flags; rstate st;
+    if ((uint64_t)g_cur.code[1] == FA_FLT) {
+        for (int k = 0; k < NFLT; k++) { if (!g_flt[k].used || g_flt[k].sp != g_cur.st.sp) continue; rl_ent *h = &g_ent[g_flt[k].ent]; g_flt[k].used = 0;
+            st = g_flt[k].E; st.x[h->parg] = RL_X(L + 0x200 * k + 0x100, 0); st.pc = sg(h->orig & USTRIP, fl, 0); st.lr = sg(st.lr & USTRIP, fl, 1); st.flags = inj_state_flags(fl); mkrep(a, KERN_SUCCESS, &st); return 1; }
+        return 0; }
+    int i = hook_of(&g_cur); if (i < 0 || !g_ent[i].pred) return 0; rl_ent *h = &g_ent[i]; h->hits++; int k = 0; while (k < NFLT && g_flt[k].used) k++;
+    st = g_cur.st;
+    if (!h->pon || k == NFLT || !st.x[h->parg]) { st.pc = sg(h->orig & USTRIP, fl, 0); st.lr = sg(st.lr & USTRIP, fl, 1); }
+    else { g_flt[k].used = 1; g_flt[k].ent = i; g_flt[k].sp = st.sp; g_flt[k].E = st;
+        uint8_t *f = L + 0x200 * k; memset(f, 0, 0x200); RL_X(f, 0) = st.x[h->parg]; RL_X(f, 1) = g_flt_sel; RL_X(f, 2) = h->pred;
+        st.x[0] = g_flt_send; st.x[1] = T + 0x200 * k + 0x100; st.x[2] = T + 0x200 * k; st.x[3] = RL_FRAME; st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(FA_FLT, fl, 1); }
+    st.flags = inj_state_flags(fl); mkrep(a, KERN_SUCCESS, &st); return 1;
+}
+static void main_stack(void) {      // the main thread's stack tells its exceptions from those of the other threads
+    uint64_t mt = rl_c("pthread_main_thread_np", 0); if (!mt) return;
+    uint64_t hi = rl_c("pthread_get_stackaddr_np", 1, mt) & USTRIP, size = rl_c("pthread_get_stacksize_np", 1, mt); if (hi && size) { g_main_lo = hi - size; g_main_hi = hi; }
+}
+#else
+#define turn xchg_turn
+#endif
 static int g_resent; int g_test_abort_next; int rl_test_resent(void) { return g_resent; }
 static int xchg(const xrep *rep, int timeout_ms) {
     xmsg prev = g_cur; xrep r2; uint32_t skr = 0;
     for (int attempt = 0;; attempt++) {
-        int r = xchg_turn(rep, timeout_ms, &skr);
+        int r = turn(rep, timeout_ms, &skr);
         if (!skr) return r == 2 ? 1 : r;
         static int n; int say = n++ < 20;
         if (say) rl_log(@"[HOOK] a reply was not accepted (0x%x): answered exception %d code 0x%llx 0x%llx pc 0x%llx%s", skr, prev.exc, prev.code[0], prev.code[1], prev.st.pc & USTRIP, *(volatile uint8_t *)(g_pumpB.L + DM_MARK) ? " [the dead-man switch has fired]" : "");
         if (attempt >= 5) { rl_log(@"[HOOK] giving up on that reply after %d attempts", attempt); return -1; }
-        for (int w = 0; r != 0 && w < 6; w++) { r = xchg_turn(NULL, 500, &skr); if (r < 0) return -1; }      // the thread has not come back yet: wait for it (3 s)
+        for (int w = 0; r != 0 && w < 6; w++) { r = turn(NULL, 500, &skr); if (r < 0) return -1; }      // the thread has not come back yet: wait for it (3 s)
         if (r) { rl_log(@"[HOOK] the thread that was waiting did not raise an exception again"); return -1; }
         if (!same_fault(&prev, &g_cur)) {        // something else happened first: hand it to the caller, it is waiting for an answer
             rl_log(@"[HOOK] after the refused reply the thread raised a different exception (%d code 0x%llx 0x%llx pc 0x%llx) - handling that one", g_cur.exc, g_cur.code[0], g_cur.code[1], g_cur.st.pc & USTRIP); return 0; }
         // the same fault again: the same answer, addressed and signed for the new exception
         r2 = *rep; r2.h.msgh_remote_port = g_cur.h.msgh_remote_port; r2.h.msgh_id = g_cur.h.msgh_id + 100; r2.ndr = g_cur.ndr;
-        if (r2.h.msgh_size > 36) { uint32_t fl = g_cur.st.flags; r2.st.pc = sg(rep->st.pc & USTRIP, fl, 0); r2.st.lr = sg(rep->st.lr & USTRIP, fl, 1); r2.st.flags = fl & 0xff000000u; }
+        if (r2.h.msgh_size > 36) { uint32_t fl = g_cur.st.flags; r2.st.pc = sg(rep->st.pc & USTRIP, fl, 0); r2.st.lr = sg(rep->st.lr & USTRIP, fl, 1); r2.st.flags = inj_state_flags(fl); }
         rep = &r2; prev = g_cur; g_resent++;
         if (say) rl_log(@"[HOOK] the thread raised the same exception again - reply sent again (%d so far)", g_resent);
     }
@@ -164,25 +222,33 @@ static int hook_of(const xmsg *m) {     // index of the entry an exception belon
     return -2;
 }
 
-static void handle_hook(int idx);
+static void handle_hook(int idx); static int gate_set(int k, uint64_t target);
 // g_owner = the local thread that is running hook code right now; it alone drives the parked SpringBoard thread
 int rl_parked(void) { return g_depth > 0 && pthread_equal(pthread_self(), g_owner); }
-// one call on the parked thread: ___invoking___(fn, return registers, frame, size), fake return address FA_RET
+// one call on the parked thread: ___invoking___(fn, return registers, frame, size). Its return address is a gate entry
+// (one per nesting level) whose slot holds the return address of the hooked method: while this app is there the return
+// faults and comes back here; once the gate is open it goes on to the caller of the hooked method. (Until 1.0.13 it was
+// the invalid address FA_RET: a call that returned after this app had ended left SpringBoard's main thread waiting
+// there for ever, and its watchdog restarted it a minute later.)
 int rl_parked_call(uint64_t fn, const void *frame, uint32_t flen, void *ret) {
-    int d = g_depth; Pump *p = &g_pumpB; if (d < 1 || d > MAXDEPTH || flen > 0x400 || !g_have) return -1;
+    int d = g_depth; Pump *p = &g_pumpB; if (g_lost && g_lost == d) return -1; if (d < 1 || d > MAXDEPTH || flen > 0x400 || !g_have) return -1;
     memcpy(p->L + PARK(d), frame, flen); if (flen < RL_FRAME) flen = RL_FRAME;
     rstate st = g_entry[d]; uint32_t fl = g_cur.st.flags;
     st.x[0] = fn; st.x[1] = p->T + PARK(d) + 0x400; st.x[2] = p->T + PARK(d); st.x[3] = (flen + 15) & ~15u;
-    st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(FA_RET, fl, 1); st.flags = fl & 0xff000000u;
-    xrep rep; mkrep(&rep, KERN_SUCCESS, &st); const xrep *send = &rep; int waited = 0;
+    uint64_t back = FA_RET, to = st.lr & USTRIP; int k = g_retk[d] - 1;
+    if (k >= 0) { if (g_rettgt[d] != to) { if (gate_set(k, to)) return -1; g_rettgt[d] = to; } back = g_st[k].x; }
+    st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(back, fl, 1); st.flags = inj_state_flags(fl);
+    xrep rep; mkrep(&rep, KERN_SUCCESS, &st); const xrep *send = &rep; int waited = 0, gen = g_dm_gen;
     for (;;) {
         // short turns: the background pump also carries the dead-man switch's heartbeat, which must get its turn
         // while a long call is running in SpringBoard (a 5 s receive here once kept it out for longer than the deadline)
         int r = xchg(send, 500); send = NULL;
         if (r < 0) { rl_log(@"[HOOK] lost the parked thread during a call"); return -1; }
+        if (r == 1 && k >= 0 && (gen != g_dm_gen || *(volatile uint8_t *)(p->L + DM_MARK))) {       // SpringBoard had opened the gate meanwhile: the call may have returned to the caller without this app
+            rl_log(@"[HOOK] SpringBoard ran on by itself during a call: this hook is given up"); g_lost = d; return -1; }
         if (r == 1) { if (g_pb_waiters) usleep(2000); if (++waited >= 240) { rl_log(@"[HOOK] a call on the parked thread did not return within 2 minutes"); return -1; } continue; }
         int i = hook_of(&g_cur); if (i == -1) break;
-        if (i >= 0) { handle_hook(i); send = &g_reply; g_reply_pending = 0; continue; }
+        if (i >= 0) { handle_hook(i); send = g_reply_pending ? &g_reply : NULL; g_reply_pending = 0; continue; }
         rl_log(@"[HOOK] SpringBoard crashed inside a call (exception %d at 0x%llx) - passing it on", g_cur.exc, g_cur.code[1]);
         mkrep(&g_reply, KERN_FAILURE, NULL); xchg(&g_reply, 100); return -1;
     }
@@ -215,7 +281,7 @@ static void handle_hook(int idx) {
                                                  (rl_remote_class_is_standin(h->rcls) && rl_as_proxy(selfobj)))) {       // (a stand-in of this run comes back as its local object)
             static int said; if (said++ < 5) rl_log(@"[HOOK] -[%s %s] called on an object left by an earlier run of this app: answered by %s", h->cname, h->sel, h->orig ? "the class above" : "nothing");
             orphan = 1;
-            if (h->orig) { rstate st = E; uint32_t fl = g_cur.st.flags; st.pc = sg(h->orig & USTRIP, fl, 0); st.lr = sg(E.lr & USTRIP, fl, 1); st.flags = fl & 0xff000000u;
+            if (h->orig) { rstate st = E; uint32_t fl = g_cur.st.flags; st.pc = sg(h->orig & USTRIP, fl, 0); st.lr = sg(E.lr & USTRIP, fl, 1); st.flags = inj_state_flags(fl);
                 g_depth--; mkrep(&g_reply, KERN_SUCCESS, &st); g_reply_pending = 1; return; }
         }
         for (int i = first; i < L->nargs; i++) { const rl_slot *s = &L->arg[i]; uint64_t *x = &RL_X(f, s->reg);
@@ -254,11 +320,12 @@ static void handle_hook(int idx) {
     if (g_test_abort_next && g_inj_local && d == 1) {      // self test: the kernel gives this exception exchange up while the hook code runs
         g_test_abort_next = 0; kern_return_t k = thread_abort((thread_act_t)g_inj_main_thread_port); usleep(100000);
         rl_log(@"[TEST] thread_abort of the thread that waits in the hook: 0x%x", k); }
+    if (g_lost == d) { g_lost = 0; g_depth--; g_reply_pending = 0; return; }        // nobody waits for this answer any more
     // back to the caller: ___invoking___(ret, scratch, frame) loads x0 / x1 / d0-d3 from the frame and returns to lr
     RL_X(out, 0) = x0; RL_X(out, 1) = x1; RL_X(out, 8) = E.x[8]; memcpy(p->L + PARK(d), out, RL_FRAME);
     rstate st = E; uint32_t fl = g_cur.st.flags;
     st.x[0] = ret_gadget(); st.x[1] = p->T + PARK(d) + 0x400; st.x[2] = p->T + PARK(d); st.x[3] = RL_FRAME;
-    st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(E.lr & USTRIP, fl, 1); st.flags = fl & 0xff000000u;
+    st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(E.lr & USTRIP, fl, 1); st.flags = inj_state_flags(fl);
     g_depth--; mkrep(&g_reply, KERN_SUCCESS, &st); g_reply_pending = 1;
 }
 // local ___invoking___: calls fn (signed function pointer) with the registers of `frame`, stores the result registers
@@ -302,16 +369,24 @@ NSString *rl_hook_stats(void) {       // "class selector=calls/milliseconds ..."
 }
 
 void *rl_hook_thread_main(void *unused) {
+#ifdef RL_APP_ENGINE
+    main_stack();
+#endif
     pthread_setname_np("rl.hooks"); if (!g_inj_local || g_local_handoff) { g_pump_is_tweak_thread = rl_on_tweak_thread; g_pump_idle = main_idle; }
     for (int fails = 0;;) {
         if (g_frozen && !g_reply_pending) { usleep(20000); continue; }      // (self test: this app plays dead)
         int r = xchg(g_reply_pending ? &g_reply : NULL, 1000); g_reply_pending = 0;
         if (r == 1) { if (g_quiet_turns < 100) g_quiet_turns++; } else g_quiet_turns = 0;
+#ifdef RL_APP_ENGINE
+        if (!inj_target_alive()) { g_rl_ready = 0; rl_log(@"[HOOK] SpringBoard has ended: its tweaks are gone until the next injection"); return NULL; }
+#endif
         if (r < 0) { if (++fails == 3) rl_log(@"[HOOK] the exception server in SpringBoard does not answer (SpringBoard restarted?)"); usleep(fails > 3 ? 2000000 : 200000); continue; }
         fails = 0; if (r) { if (g_pb_waiters) usleep(2000); continue; }
         if (g_frozen) continue;                 // (self test: the exception stays unanswered, as if this app had been killed right now)
         int i = hook_of(&g_cur);
         if (i >= 0) { run_hook(i); continue; }
+        if (i == -1) { int d = 0; for (int k = 1; k <= MAXDEPTH; k++) if (g_retk[k] && g_st[g_retk[k] - 1].slot == (uint64_t)g_cur.code[1]) d = k;       // the late return of a call that was given up: on to the caller
+            if (d) { rstate st = g_cur.st; uint32_t fl = st.flags; st.pc = sg(g_rettgt[d], fl, 0); st.lr = sg(st.lr & USTRIP, fl, 1); st.flags = inj_state_flags(fl); mkrep(&g_reply, KERN_SUCCESS, &st); g_reply_pending = 1; continue; } }
         rl_log(@"[HOOK] exception %d (codes 0x%llx 0x%llx) on SpringBoard's main thread is not a hook - passing it on", g_cur.exc, g_cur.code[0], g_cur.code[1]);
         mkrep(&g_reply, KERN_FAILURE, NULL); g_reply_pending = 1;           // a real crash: let the system's handler have it
     }
@@ -335,16 +410,16 @@ static void rl_blk_dispatch(uint8_t *frame, uint8_t *ret) {       // x0 = the lo
     rl_call_from_local(L, 1, fn.unsignedLongLongValue, p.remote, 0, 0, frame, ret, 0, nil, "a block of SpringBoard");
 }
 __attribute__((used)) static void rl_orig_c(uint64_t idx, uint8_t *frame, uint8_t *ret) { if (idx == 0xffff) rl_blk_dispatch(frame, ret); else rl_orig_dispatch(idx, frame, ret); }
-__asm__(".text\n.p2align 2\n_rl_orig_common:\n"
+__asm__(".text\n.p2align 2\n_" RL_EP "rl_orig_common:\n"
         "pacibsp\n sub sp, sp, #0x1e0\n stp x29, x30, [sp, #0x1d0]\n add x29, sp, #0x1d0\n"
         "stp x0, x1, [sp]\n stp x2, x3, [sp, #0x10]\n stp x4, x5, [sp, #0x20]\n stp x6, x7, [sp, #0x30]\n str x8, [sp, #0x40]\n"
         "stp q0, q1, [sp, #0x50]\n stp q2, q3, [sp, #0x70]\n stp q4, q5, [sp, #0x90]\n stp q6, q7, [sp, #0xb0]\n"
-        "mov x0, x16\n mov x1, sp\n add x2, sp, #0xe0\n bl _rl_orig_c\n"
+        "mov x0, x16\n mov x1, sp\n add x2, sp, #0xe0\n bl _" RL_EP "rl_orig_c\n"
         "ldp x0, x1, [sp, #0xe0]\n ldp q0, q1, [sp, #0x130]\n ldp q2, q3, [sp, #0x150]\n"
         "ldp x29, x30, [sp, #0x1d0]\n add sp, sp, #0x1e0\n retab\n"
-        ".globl _rl_blk_stub\n.p2align 2\n_rl_blk_stub:\n mov x16, #0xffff\n b _rl_orig_common\n");
+        ".globl _" RL_EP "rl_blk_stub\n.p2align 2\n_" RL_EP "rl_blk_stub:\n mov x16, #0xffff\n b _" RL_EP "rl_orig_common\n");
 extern void rl_blk_stub(void);
-#define STUB(n) __asm__(".globl _rl_orig_stub_" #n "\n.p2align 2\n_rl_orig_stub_" #n ":\n mov x16, #" #n "\n b _rl_orig_common\n"); extern void rl_orig_stub_##n(void);
+#define STUB(n) __asm__(".globl _" RL_EP "rl_orig_stub_" #n "\n.p2align 2\n_" RL_EP "rl_orig_stub_" #n ":\n mov x16, #" #n "\n b _" RL_EP "rl_orig_common\n"); extern void rl_orig_stub_##n(void) __asm__("_" RL_EP "rl_orig_stub_" #n);
 STUB(0) STUB(1) STUB(2) STUB(3) STUB(4) STUB(5) STUB(6) STUB(7) STUB(8) STUB(9) STUB(10) STUB(11) STUB(12) STUB(13) STUB(14) STUB(15)
 STUB(16) STUB(17) STUB(18) STUB(19) STUB(20) STUB(21) STUB(22) STUB(23) STUB(24) STUB(25) STUB(26) STUB(27) STUB(28) STUB(29) STUB(30) STUB(31)
 STUB(32) STUB(33) STUB(34) STUB(35) STUB(36) STUB(37) STUB(38) STUB(39) STUB(40) STUB(41) STUB(42) STUB(43) STUB(44) STUB(45) STUB(46) STUB(47)
@@ -457,13 +532,16 @@ static int gate_setup(void) {
     int pages = 0, why = 0; const char *used = NULL;
     g_gotL = mmap(NULL, 0x4000 * GOT_PAGES, PROT_READ | PROT_WRITE, MAP_SHARED, g_pumpB.fd, PUMP_SIZE); if (g_gotL == MAP_FAILED) g_gotL = NULL;
     for (int i = 0; g_gotL && g_stubfiles[i] && !pages; i++) { why = 0; pages = gate_from_file(g_stubfiles[i], &why); used = g_stubfiles[i]; if (!pages && why > -20) rl_log(@"[HOOK] gate: %s is not usable (%d)", strrchr(used, '/') + 1, why); }
+#ifndef RL_APP_ENGINE            // (an app from the App Store: its pages are encrypted on disk)
     if (!pages && g_gotL) { NSString *own = rl_string(rl_c("_dyld_get_image_name", 1, 0ull)); if (own) { pages = gate_from_file(own.UTF8String, &why); used = sel_getName(sel_registerName(own.UTF8String)); } }      // the target's own executable
+#endif
     g_gate_ok = g_nst >= 64; g_gate_failed = !g_gate_ok;
     if (g_gate_ok) rl_log(@"[HOOK] gate: %d entries (%d page(s) of import stubs of %s mapped in SpringBoard, %d slot pages)", g_nst, pages, strrchr(used, '/') + 1, g_ngot);
     else rl_log(@"[HOOK] gate: not available (last result %d) - nothing can be hooked", why);
     int e = g_gate_ok ? 0 : -1; pthread_mutex_unlock(&g_gatelock); return e;
 }
 static int gate_alloc(int ent) { pthread_mutex_lock(&g_gatelock); int k = g_stused < g_nst ? g_stused : -1; if (k >= 0) { g_st[k].ent = ent; g_stused++; } pthread_mutex_unlock(&g_gatelock); if (k < 0) rl_log(@"[HOOK] out of gate entries"); return k; }
+static void gate_returns(void) { for (int d = 1; d <= MAXDEPTH; d++) if (!g_retk[d]) g_retk[d] = gate_alloc(-1) + 1; }
 static int gate_set(int k, uint64_t target) { uint64_t v = inj_sign(1, target & USTRIP, g_st[k].slot); if (!v) return -1; *g_st[k].lslot = v; return 0; }       // where the stub jumps once the gate is open
 
 // ---------------- dead-man switch ----------------
@@ -495,7 +573,7 @@ static uint64_t pb(const char *fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64
 }
 static void rearm_all(void) {       // the gate is closed again, the tweak's windows come back
     for (int i = 0; i < g_ngot; i++) pb("mprotect", g_gotpage[i], 0x4000, 0, 0);
-    *(volatile uint8_t *)(g_pumpB.L + DM_MARK) = 0;
+    g_dm_gen++; *(volatile uint8_t *)(g_pumpB.L + DM_MARK) = 0;
     for (int i = 0; i < g_dm_nmsgs; i++) if (!strcmp(g_dm_msgs[i].sel, "setHidden:")) rl_m(g_dm_msgs[i].target, "setHidden:", 1, (uint64_t)!g_dm_msgs[i].arg);
     g_armed = 1;
 }
@@ -534,6 +612,12 @@ static int deadman_setup(void) {
         for (int k = 0; k < 2; k++) { xrep *r = (xrep *)(p->L + (k ? DM_REP2 : DM_REP)); memset(r, 0, sizeof *r); r->h.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0); r->h.msgh_size = sizeof *r; r->h.msgh_id = 2506; r->ndr = NDR_record; r->flavor = 6; r->cnt = 68; }
         int bad = 0; for (int i = 0; i < g_ngot; i++) bad |= dm_call("mprotect", g_gotpage[i], 0x4000, 1 /* PROT_READ */, 0, 0, 0, 0);
         bad |= dm_call("memset", T + DM_MARK, 1, 1, 0, 0, 0, 0) | dm_call("memset", T + DM_BUF, 0, 0x300, 0, 0, 0, 0);
+#ifdef RL_APP_ENGINE        // several threads can be waiting there: each of them is let go
+        for (int k = 0; k < 8; k++) { bad |= dm_call("memset", T + DM_BUF, 0, 0x300, 0, 0, 0, 0) | dm_call("mach_msg", T + DM_BUF, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, 0x300, g_inj_excname, 0, 0);
+            bad |= dm_call("memcpy", T + DM_REP + offsetof(mach_msg_header_t, msgh_remote_port), T + DM_BUF + offsetof(mach_msg_header_t, msgh_remote_port), 4, 0, 0, 0, 0);
+            bad |= dm_call("memcpy", T + DM_REP + offsetof(xrep, st), T + DM_BUF + offsetof(xmsg, st), sizeof(rstate), 0, 0, 0, 0) | dm_call("mach_msg", T + DM_REP, MACH_SEND_MSG, sizeof(xrep), 0, 0, 0, 0); }
+        bad |= dm_call("memset", T + DM_BUF, 0, 0x300, 0, 0, 0, 0);
+#endif
         bad |= dm_call("mach_msg", T + DM_BUF, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, 0x300, g_inj_excname, 0, 0);
         for (int k = 0; k < 2; k++) { uint64_t src = T + (k ? XBUF : DM_BUF), dst = T + (k ? DM_REP2 : DM_REP);         // first the one just received, then the one the pump had taken
             bad |= dm_call("memcpy", dst + offsetof(mach_msg_header_t, msgh_remote_port), src + offsetof(mach_msg_header_t, msgh_remote_port), 4, 0, 0, 0, 0);
@@ -543,6 +627,14 @@ static int deadman_setup(void) {
         rl_c("dispatch_set_context", 2, src, master);
         rl_c("dispatch_source_set_event_handler_f", 2, src, g_pump_sign((uint64_t)class_getMethodImplementation(NSInvocation.class, @selector(invoke)) & USTRIP));
         rl_c("dispatch_source_set_timer", 4, src, (uint64_t)dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC), ~0ull, 0ull); rl_c("dispatch_resume", 1, src);
+        // The end of this app is noticed at once: a process source runs the same list, then answers the exception this app
+        // was working on (which the timer must not do: this app may only be slow, and its own answer still come).
+        uint64_t gone = rl_m_retained(rl_class("NSMutableArray"), "array", 0), ps = gone ? rl_c("dispatch_source_create", 4, pump_sym("_dispatch_source_type_proc"), (uint64_t)getpid(), 0x80000000ull /* DISPATCH_PROC_EXIT */, q) : 0;
+        if (ps) { uint64_t list = g_dm_list; g_dm_list = gone; rl_m(gone, "addObject:", 1, master); int no = dm_call("mach_msg", T + DM_HELD, MACH_SEND_MSG, sizeof(xrep), 0, 0, 0, 0); g_dm_list = list;
+            uint64_t ga[8] = { gone, rl_sel("makeObjectsPerformSelector:"), rl_sel("invoke") }, gm = no ? 0 : mkinv(ga);
+            if (gm) { rl_c("dispatch_set_context", 2, ps, gm); rl_c("dispatch_source_set_event_handler_f", 2, ps, g_pump_sign((uint64_t)class_getMethodImplementation(NSInvocation.class, @selector(invoke)) & USTRIP)); rl_c("dispatch_resume", 1, ps); } }
+        if (!ps) rl_log(@"[HOOK] SpringBoard cannot watch this app: if it ends inside a hook, SpringBoard stops");
+        gate_returns();
         g_dm_master = master; g_dm_timer = src; pthread_create(&g_dm_thread, NULL, deadman_main, NULL); e = 0;
         rl_log(@"[HOOK] dead-man switch armed: SpringBoard opens the gate by itself 4 s after this app stops answering");
     } while (0);
@@ -630,7 +722,7 @@ static int install(int i) {
     h->rsel = rl_sel(h->sel); uint64_t m = rl_c("class_getInstanceMethod", 2, h->rcls, h->rsel);
     if (!m) { rl_log(@"[HOOK] %c[%s %s]: no such method in SpringBoard - hook skipped", h->meta ? '+' : '-', h->cname, h->sel); return -1; }
     uint64_t rtypes = rl_c("method_getTypeEncoding", 1, m); NSString *t = rl_string(rtypes); if (!t.length) return -1; strlcpy(h->types, t.UTF8String, sizeof h->types);
-    h->lay = rl_layout_for(h->types); if (!h->lay->ok) { rl_log(@"[HOOK] %s: argument types \"%s\" are not supported - hook skipped", h->sel, h->types); return -1; }
+    h->lay = rl_layout_for(h->types); if (h->pred ? strpbrk(h->types, "fd{") != NULL : !h->lay->ok) { rl_log(@"[HOOK] %s: argument types \"%s\" are not supported - hook skipped", h->sel, h->types); return -1; }
     if (deadman_setup()) { rl_log(@"[HOOK] no dead-man switch - not hooking"); return -1; }
     // the current implementation is the original (after an earlier run of this app it is that run's gate entry, by now a plain jump to the real one)
     char an[200]; snprintf(an, sizeof an, "rl_orig_%d_%s", i, h->sel); h->alias = rl_c("sel_registerName", 1, rl_cstr(an)); h->orig = rl_c("method_getImplementation", 1, m);
@@ -696,6 +788,19 @@ void MSHookMessageEx(Class cls, SEL sel, IMP imp, IMP *result) {
         if (h->stub < 0) rl_log(@"[HOOK] %s: no %%orig trampoline left (more than %d hooks with %%orig)", h->sel, RL_MAXSTUB); }
     if (g_rl_ready) install(i);
 }
+// See filter_step. arg = number of the argument (0 = the first one after the selector); the token turns the filter on and off.
+int rl_hook_filter(Class cls, SEL sel, int arg, const char *format) {
+#ifdef RL_APP_ENGINE
+    if (!cls || arg < 0 || arg > 5 || !g_rl_ready) return -1; ents(); NSMutableArray *owned = [NSMutableArray array];
+    if (!g_flt_send) { g_flt_sel = rl_sel("filteredArrayUsingPredicate:"); g_flt_send = rl_fn("objc_msgSend"); }
+    uint64_t p = rl_m_retained(rl_class("NSPredicate"), "predicateWithFormat:", 1, rl_export(@(format), owned)); rl_release_owned(owned); if (!p || !g_flt_send) return -1;
+    int i = ent_new(); if (i < 0) return -1; rl_ent *h = &g_ent[i]; h->kind = E_HOOK; h->clsobj = (id)cls; h->pred = p; h->parg = 2 + arg; h->pon = 1; strlcpy(h->sel, sel_getName(sel), sizeof h->sel);
+    return install(i) ? -1 : i;
+#else
+    rl_log(@"[HOOK] filter works in an app, not in SpringBoard"); return -1;
+#endif
+}
+void rl_filter_set(int token, int on) { if (token >= 0 && token < g_nent) g_ent[token].pon = on; }
 // A hook whose code is not a function of its own (a script, Script.m): `fn` gets the method's type encoding and the
 // argument registers as local values, and fills the result registers. The token calls the original (rl_hook_orig).
 static void generic_never(void) {}
