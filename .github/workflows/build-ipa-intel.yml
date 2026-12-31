@@ -1,0 +1,51 @@
+name: Build IPA macos15-intel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          ls /Applications | grep -i Xcode || true
+          NEWEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Build arm64e (unsigned, Debug like upstream build.sh)
+        run: |
+          python3 tools/make_source.py source --inline jinsb/default_source.json
+          xcodebuild -project jinsb.xcodeproj -scheme jinsb -configuration Debug -sdk iphoneos \
+            -derivedDataPath build DEVELOPMENT_TEAM= PRODUCT_BUNDLE_IDENTIFIER=com.34306.jinsb \
+            ARCHS=arm64e ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Make fat (arm64e + arm64e.x1) and package IPA
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name 'jinsb.app' | head -1)
+          echo "APP=$APP"; ls "$APP"
+          file "$APP/jinsb"
+          cp "$APP/jinsb" /tmp/jinsb.arm64e
+          cp "$APP/jinsb" /tmp/jinsb.x1
+          python3 - <<'PY'
+          import struct
+          p='/tmp/jinsb.x1'; d=bytearray(open(p,'rb').read())
+          assert struct.unpack_from('<II',d,0)==(0xfeedfacf,0x100000c), 'not thin arm64 Mach-O'
+          sub=struct.unpack_from('<I',d,8)[0]
+          assert sub & 0xffffff == 2, f'not arm64e subtype {sub:x}'
+          struct.pack_into('<I',d,8,(sub & 0xff000000)|12); open(p,'wb').write(d)
+          PY
+          lipo -create /tmp/jinsb.arm64e /tmp/jinsb.x1 -output "$APP/jinsb"
+          lipo -archs "$APP/jinsb" || true
+          file "$APP/jinsb"
+          rm -rf Payload "jinsb2.1.2中文版.ipa"
+          mkdir Payload && cp -R "$APP" Payload/
+          zip -qry "jinsb2.1.2中文版.ipa" Payload
+          ls -lh *.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jinsb-zh-ipa
+          path: "jinsb2.1.2中文版.ipa"
+          retention-days: 30
