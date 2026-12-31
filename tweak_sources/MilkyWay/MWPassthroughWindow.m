@@ -194,8 +194,9 @@ static CGFloat mw_orientationAngle(NSInteger o) { return o == 2 ? M_PI : o == 3 
     CGFloat angle = 0;
     switch (orientation) {
         case UIDeviceOrientationPortrait: angle = 0; break;
-        case UIDeviceOrientationLandscapeRight: angle = 90 * M_PI / 180.0; break;
-        case UIDeviceOrientationLandscapeLeft: angle = 270 * M_PI / 180.0; break;
+        // (the device turned to its left shows its interface "landscape right": see mw_orientationAngle)
+        case UIDeviceOrientationLandscapeLeft: angle = M_PI_2; break;
+        case UIDeviceOrientationLandscapeRight: angle = -M_PI_2; break;
         default: return;
     }
 
