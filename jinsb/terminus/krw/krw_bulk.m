@@ -7,6 +7,12 @@
 #import <string.h>
 #import <unistd.h>
 
+// zh build: the iOS 27 SDK the author used has HOST_VM_INFO64_COUNT == 0x68;
+ // the SDK on the build runner is older and its vm_statistics64 is a different
+ // size, so pin the count (and buffer sizes) to the runtime value 0x68.
+#undef HOST_VM_INFO64_COUNT
+#define HOST_VM_INFO64_COUNT 0x68
+
 static NSString *const KRWBulkErrorDomain = @"com.0xjohnny.krw";
 static const uint64_t kBulkPageSize = 0x4000ULL;
 static const NSUInteger kBulkPrimeCalls = 16;
