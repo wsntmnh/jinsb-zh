@@ -532,10 +532,6 @@ static void mw_createWindowForApp(NSString *bundleID, NSString *sceneID) {
         if (!identifier && [self respondsToSelector:@selector(identifier)])
             identifier = [(id)self identifier];
 
-        MW_LOG(@"setDeactivationReasons:%llu on %@ | identifier: %@ | managed BIDs: %@ | managed SIDs: %@",
-               reasons, NSStringFromClass(object_getClass(self)),
-               identifier ?: @"(nil)",
-               mgr.foregroundBundleIDs, mgr.foregroundSceneIDs);
 
         if (identifier) {
             for (NSString *bid in mgr.foregroundBundleIDs) {
@@ -553,7 +549,6 @@ static void mw_createWindowForApp(NSString *bundleID, NSString *sceneID) {
                 }
             }
         } else if ([mgr.foregroundBundleIDs count] > 0) {
-            MW_LOG(@"  BLOCKED deactivation (no identifier, but managed apps exist)");
             %orig(0);
             return;
         }
