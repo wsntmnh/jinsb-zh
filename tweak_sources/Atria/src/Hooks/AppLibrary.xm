@@ -49,7 +49,8 @@ static id fixedLayoutForAppLibrary = nil;
 %hook SBHLibraryViewController
 
 - (id)listLayoutProvider {
-	return fixedLayoutForAppLibrary;
+	// jinsb: the App Library got its provider before the tweak came into SpringBoard, so there may be none of ours
+	return fixedLayoutForAppLibrary ?: %orig;
 }
 
 - (void)setListLayoutProvider:(id)list {
@@ -73,7 +74,8 @@ static id fixedLayoutForAppLibrary = nil;
 			%init(AppLibrarySwitch);
 		}
 
-		if([manager boolValueForKey:@"layoutEnabled"]) {
+		// (the native layout leaves the stock provider as it is: nothing to keep the App Library away from)
+		if([ARITweakManager installsEveryHook] && [manager boolValueForKey:@"layoutEnabled"]) {
 			%init(AppLibraryFix);
 		}
 	}

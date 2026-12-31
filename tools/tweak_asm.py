@@ -22,6 +22,7 @@ def remote_rooted(c):
     return c not in local
 for f, t in texts.items():
     if '__objc_catlist' in t: print(f'warning: {f} defines a category: it is attached to the class of this app, not to SpringBoard\'s')
+    t = re.sub(r'\b_dispatch_source_set_event_handler\b', '_jinsb_timer_handler', t)      # timers rest while the display is off (TweakRT.m)
     t = t.replace('__DATA,__objc_classrefs,regular,no_dead_strip', '__DATA,__rl_clsrefs,regular,no_dead_strip')
     def ctors(m): return '\t.section\t__DATA,__rl_ctors,regular,no_dead_strip\n' + m.group(1) + re.sub(r'^(\t\.quad\t)(\S.*)$', r'\1l_rl_tweak_name\n\1\2', m.group(2), flags=re.M)
     t, nct = re.subn(r'^\t\.section\t__DATA,__mod_init_func,mod_init_funcs\n((?:\t\.p2align[^\n]*\n)?)((?:\t\.quad\t[^\n]*\n)+)', ctors, t, flags=re.M)

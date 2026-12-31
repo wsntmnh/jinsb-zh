@@ -2156,7 +2156,7 @@ Lloh163:
 	mov	x22, x0
 	mov	x0, x21
 	mov	x1, x22
-	bl	_dispatch_source_set_event_handler
+	bl	_jinsb_timer_handler
 	mov	x0, x22
 	bl	_objc_release
 	mov	x0, x21

@@ -331,7 +331,7 @@ static uint64_t constant_function(int one) {
     Class c = one ? object_getClass(NSData.class) : NSObject.class; SEL s = one ? @selector(supportsSecureCoding) : @selector(isProxy);
     const uint32_t *f = (const uint32_t *)((uint64_t)class_getMethodImplementation(c, s) & 0x7fffffffffull);
     if (*f == 0xd503245f) f++;                                   // bti c
-    return f[0] == (one ? 0x52800020u : 0x52800000u) && f[1] == 0xd65f03c0u ? g_pump_sign((uint64_t)f) : 0;       // mov w0, #n ; ret
+    return f[0] == (one ? 0x52800020u : 0x52800000u) && f[1] == 0xd65f03c0u ? g_pump_sign(inj_there((uint64_t)f)) : 0;       // mov w0, #n ; ret
 }
 static void fixed_apply(ScriptTweak *tw, ScriptFixed *f) {
     BOOL on = tw.active && f->wanted; if (on == f->on || !g_rl_ready) return; if (f->filter) { rl_filter_set(f->token, on); f->on = on; return; }
@@ -392,7 +392,11 @@ static ScriptTweak *make_tweak(NSString *identifier) {
         if (!repeat) { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), rl_tweak_queue(), ^{ ScriptTweak *t2 = weak; if (t2.active && g_rl_ready) run_guarded(t2, @"after", ^{ [fn callWithArguments:@[]]; }); }); return [JSValue valueWithUndefinedInContext:cc]; }
         dispatch_source_t timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, rl_tweak_queue());
         dispatch_source_set_timer(timer, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), (uint64_t)(seconds * NSEC_PER_SEC), (uint64_t)(seconds * NSEC_PER_SEC / 10));
-        dispatch_source_set_event_handler(timer, ^{ ScriptTweak *t2 = weak; if (t2.active && g_rl_ready) run_guarded(t2, @"every", ^{ [fn callWithArguments:@[]]; }); });
+        dispatch_block_t turn = ^{ ScriptTweak *t2 = weak; if (t2.active && g_rl_ready) run_guarded(t2, @"every", ^{ [fn callWithArguments:@[]]; }); };
+#ifndef RL_APP_ENGINE
+        extern dispatch_block_t jinsb_resting(dispatch_source_t source, dispatch_block_t block); turn = jinsb_resting(timer, turn);        // (rests while the display is off)
+#endif
+        dispatch_source_set_event_handler(timer, turn);
         dispatch_resume(timer); [t.keep addObject:timer];
         return [JSValue valueWithObject:^{ dispatch_source_cancel(timer); } inContext:cc]; };
     struct utsname u; uname(&u); CGRect b = UIScreen.mainScreen.bounds;

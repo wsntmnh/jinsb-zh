@@ -4099,7 +4099,7 @@ Lloh459:
 	mov	x20, x0
 	mov	x0, x19
 	mov	x1, x20
-	bl	_dispatch_source_set_event_handler
+	bl	_jinsb_timer_handler
 	mov	x0, x20
 	bl	_objc_release
 	ldr	x0, [x21, _mw_displayTimer@PAGEOFF]
@@ -7408,7 +7408,7 @@ Ltmp442:
 	mov	x21, x0
 	mov	x0, x20
 	mov	x1, x21
-	bl	_dispatch_source_set_event_handler
+	bl	_jinsb_timer_handler
 	mov	x0, x21
 	bl	_objc_release
 	ldur	x8, [x29, #-72]

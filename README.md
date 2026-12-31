@@ -23,6 +23,9 @@ iOS 27.0 - 27.2.1, and the betas from 27.0 beta 3 to 27.2.
 | Dock5 | five icons in the dock; iPhone Duo only |
 | DuoMirror | for the left hand: dock on the left edge, and Reachability; iPhone Duo only |
 | Cylinder | page effects on the home screen |
+| RealActionButton | one press and two presses of the Action button do what you choose; holding it stays as set in iOS |
+| ClipLog | history of copied text and images, opened with a swipe up on the keyboard |
+| Themes | icon themes in the SnowBoard / Anemone format, from the Files app: jinsb/Themes |
 
 ## Tweaks in the built-in source
 

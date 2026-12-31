@@ -679,7 +679,8 @@
 - (id)_pref:(NSString *)key {
     if(!key) return nil;
     id v = _prefCache[key];
-    if(!v) { v = [_preferences objectForKey:key] ?: [NSNull null]; _prefCache[key] = v; }
+    // the label switches are in jinsb's Tweaks tab: Atria's settings bundle is not there
+    if(!v) { v = ([key hasPrefix:@"hideLabels"] ? rl_pref("Atria", key.UTF8String) : [_preferences objectForKey:key]) ?: [NSNull null]; _prefCache[key] = v; }
     return v == [NSNull null] ? nil : v;
 }
 

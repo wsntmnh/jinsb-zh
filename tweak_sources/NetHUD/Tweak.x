@@ -444,7 +444,13 @@ static void nhClassicSetColor(UIColor *c) {
     @try {
         static CFAbsoluteTime last;              // style updates come in bursts; the colour of one is the colour of all
         CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
-        if (attributes && now - last > 0.2) { last = now; nhClassicSetColor([attributes valueForKey:@"textColor"]); }
+        static id latest;                        // what came too soon after the one before: its last one counts, a little later
+        if (!attributes) return;
+        if (now - last > 0.2) { last = now; nhClassicSetColor([attributes valueForKey:@"textColor"]); if (latest) latest = attributes; return; }
+        BOOL waiting = latest != nil; latest = attributes; if (waiting) return;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.25 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            @try { id a = latest; latest = nil; last = CFAbsoluteTimeGetCurrent(); nhClassicSetColor([a valueForKey:@"textColor"]); } @catch (__unused NSException *e) {}
+        });
     } @catch (__unused NSException *e) {}
 }
 

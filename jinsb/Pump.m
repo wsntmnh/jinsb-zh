@@ -28,6 +28,7 @@
 #include <pthread.h>
 #include <objc/runtime.h>
 #include <stdarg.h>
+#include <os/os_sync_wait_on_address.h>
 
 extern void app_log(const char *line);
 static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); 
@@ -52,22 +53,28 @@ static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[N
 #define KQ_RET  0x5100u
 
 uint64_t (*g_pump_sign)(uint64_t addr); int g_pump_loop;       // launch argument "pumploop": the background pump as a loop (measured 2026-11-20: no faster than the dispatch source, so it is off)
-uint64_t pump_sym(const char *name) { return (uint64_t)dlsym(RTLD_DEFAULT, name) & USTRIP; }
+extern const void *_dyld_get_shared_cache_range(size_t *length);
+int64_t inj_delta;
+static uint64_t cache_lo(uint64_t *len) { static uint64_t lo; static size_t n; static dispatch_once_t once; dispatch_once(&once, ^{ lo = (uint64_t)_dyld_get_shared_cache_range(&n); }); *len = n; return lo; }
+uint64_t inj_there(uint64_t own) { uint64_t n, lo = cache_lo(&n), a = own & USTRIP; return lo && a >= lo && a < lo + n ? own + (uint64_t)inj_delta : own; }
+uint64_t inj_here(uint64_t theirs) { uint64_t n, lo = cache_lo(&n), a = theirs - (uint64_t)inj_delta; return lo && a >= lo && a < lo + n ? a : 0; }
+uint64_t pump_own(const char *name) { return (uint64_t)dlsym(RTLD_DEFAULT, name) & USTRIP; }
+uint64_t pump_sym(const char *name) { return inj_there(pump_own(name)); }
 uint64_t pump_fn(const char *name) {
     static NSMutableDictionary *c; static dispatch_once_t once; dispatch_once(&once, ^{ c = [NSMutableDictionary dictionary]; });
-    @synchronized (c) { NSNumber *v = c[@(name)]; if (v) return v.unsignedLongLongValue;
+    static int64_t with; @synchronized (c) { if (with != inj_delta) { [c removeAllObjects]; with = inj_delta; } NSNumber *v = c[@(name)]; if (v) return v.unsignedLongLongValue;
         uint64_t a = pump_sym(name); if (!a) { L(@"[PUMP] symbol %s not found", name); return 0; }
         uint64_t s = g_pump_sign(a); c[@(name)] = @(s); return s; }
 }
 // ___invoking___ is not exported: it is the BL target inside -[NSInvocation invokeUsingIMP:] that starts with
 // pacibsp ... str x1, [sp]
 uint64_t pump_invoking(void) {
-    static uint64_t r; if (r) return r;
+    static uint64_t r; if (r) return inj_there(r);
     const uint32_t *imp = (const uint32_t *)((uint64_t)class_getMethodImplementation(NSInvocation.class, NSSelectorFromString(@"invokeUsingIMP:")) & USTRIP);
     for (int i = 0; i < 0x100; i++) { uint32_t w = imp[i]; if ((w & 0xfc000000) != 0x94000000) continue;
         int32_t off = (int32_t)(w << 6) >> 6; const uint32_t *t = imp + i + off;
         if (t[0] == 0xd503237f && t[4] == 0xf90003e1) { if (r && r != (uint64_t)t) return 0; r = (uint64_t)t; } }
-    return r;
+    return r ? inj_there(r) : 0;
 }
 
 int pump_local_create(Pump *p, const char *path, const char *name) {
@@ -87,8 +94,8 @@ static uint64_t C(pump_caller call, void *ctx, uint64_t fn, int retain, int n, .
     uint64_t a[8] = {0}; va_list ap; va_start(ap, n); for (int i = 0; i < n && i < 8; i++) a[i] = va_arg(ap, uint64_t); va_end(ap);
     return call(ctx, fn, a, retain);
 }
-#define SEL_(s) ((uint64_t)(void *)sel_registerName(s))
-#define CLS_(s) ((uint64_t)(__bridge void *)objc_getClass(s))
+#define SEL_(s) inj_there((uint64_t)(void *)sel_registerName(s))
+#define CLS_(s) inj_there((uint64_t)(__bridge void *)objc_getClass(s))
 
 int pump_build(Pump *p, pump_caller call, void *ctx, uint64_t path_in_target, uint64_t queue) {
     uint64_t msg = pump_sym("objc_msgSend"), inv = pump_invoking(); if (!inv) { L(@"[PUMP] ___invoking___ not found"); return -1; }
@@ -129,7 +136,7 @@ int pump_build(Pump *p, pump_caller call, void *ctx, uint64_t path_in_target, ui
     uint64_t tokbuf = C(call, ctx, pump_sym("malloc"), 0, 1, 64ull); if (!tokbuf) { L(@"[PUMP] %s: no token buffer in the target", p->name); return -1; }
     { uint64_t *f = (uint64_t *)(p->L + TOK_FR); memset(f, 0, PUMP_FRAME); f[0] = fd; f[1] = tokbuf; f[2] = 1; }
     { uint64_t *f = (uint64_t *)(p->L + KQ_FR); memset(f, 0, PUMP_FRAME); f[0] = kq; f[3] = evbuf; f[4] = 1; }          // kevent(kq, NULL, 0, evbuf, 1, NULL)
-    uint64_t invoke_s = g_pump_sign((uint64_t)class_getMethodImplementation(NSInvocation.class, @selector(invoke)) & USTRIP);
+    uint64_t invoke_s = g_pump_sign(inj_there((uint64_t)class_getMethodImplementation(NSInvocation.class, @selector(invoke)) & USTRIP));
     for (int i = 0; i < nel + 1; i++) {         // the elements of the list, then the master invocation that runs them
         uint64_t iv = C(call, ctx, msg, 1, 3, CLS_("NSInvocation"), SEL_("invocationWithMethodSignature:"), sig); if (!iv) return -1;
         uint64_t *v = tab + 8 * i, arr = 0;
@@ -174,9 +181,18 @@ void pump_set(Pump *p, int slot, uint64_t fn, int alias, uint32_t framelen) {
     var[3] = framelen < PUMP_FRAME ? PUMP_FRAME : ((framelen + 15) & ~15u);
 }
 void pump_set_at(Pump *p, int slot, uint64_t fn, uint64_t frame) { uint64_t *var = (uint64_t *)(p->L + SLOT(slot) + O_VAR); var[0] = fn; var[1] = p->T + SLOT(slot) + O_RET; var[2] = frame; var[3] = PUMP_FRAME; }
+// The end of a turn wakes this app: its last slot (when it is free) calls os_sync_wake_by_address_all() in the target on
+// the result word of the last call, and pump_run() sleeps on that word in the shared file until then. Before 2.0.6 it
+// looked every 0.5 ms instead: 2600 wake-ups a second with SpringBoard idle, which people saw as battery drain.
+// g_nowake: the wake-up did not come although the answer was there, three times: back to looking.
+static volatile int g_nowake;
 int pump_run(Pump *p, int n, int timeout_ms) {
     for (int i = n; i < PUMP_K; i++) { memset(pump_frame(p, i), 0, PUMP_FRAME); pump_set(p, i, p->nop, -1, PUMP_FRAME); }
     volatile uint64_t *last = (volatile uint64_t *)pump_ret(p, PUMP_K - 1); *last = SENT;
+    void (*idle)(void) = on_tweak_thread() ? g_pump_idle : NULL;        // (a thread that also has to look for work of its own does not sleep)
+    volatile uint64_t *word = NULL; uint64_t wake = n > 0 && n < PUMP_K && !idle && g_nowake < 3 ? pump_fn("os_sync_wake_by_address_all") : 0;
+    if (wake) { word = (volatile uint64_t *)pump_ret(p, n - 1); *word = SENT; uint64_t *f = pump_frame(p, PUMP_K - 1);
+        f[0] = p->T + SLOT(n - 1) + O_RET; f[1] = 8; f[2] = OS_SYNC_WAKE_BY_ADDRESS_SHARED; pump_set(p, PUMP_K - 1, wake, -1, PUMP_FRAME); __sync_synchronize(); }
     char b = 1; if (pwrite(p->fd, &b, 1, p->end) != 1) { L(@"[PUMP] %s: trigger failed (errno %d)", p->name, errno); return -1; } p->end++;       // the token
     // Waiting for the answer. The target usually answers within a few tens of microseconds, and a usleep() of any
     // length costs 60-100 us here - more than the whole exchange. So: watch the shared word without sleeping for the
@@ -185,17 +201,23 @@ int pump_run(Pump *p, int n, int timeout_ms) {
     // p->patient (set by the exception exchange for a receive turn after turns in which nothing came): nothing is
     // expected soon - no watching at all and long naps, so that an idle SpringBoard costs this app next to nothing.
     // The first hook after such a pause is noticed up to 3 ms late; the turns after it are watched again.
-    uint64_t t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), now = t0, watch = p->patient ? 0 : 400000; unsigned spins = 0, patient = p->patient; void (*idle)(void) = on_tweak_thread() ? g_pump_idle : NULL;
+    uint64_t t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), now = t0, watch = p->patient ? 0 : 400000; unsigned spins = 0, patient = p->patient;
     while (*last == SENT) {
         if (idle) idle();
         if ((++spins & 31) && now - t0 < watch) { __asm__ volatile("yield"); continue; }
         now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         if (now - t0 < watch) continue;
+        int slept = 0;
+        if (word && *word == SENT && g_nowake < 3) {
+            int w = os_sync_wait_on_address_with_timeout((void *)word, SENT, 8, OS_SYNC_WAIT_ON_ADDRESS_SHARED, OS_CLOCK_MACH_ABSOLUTE_TIME, 370000000ull), en = errno; slept = 1; now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+            if (w >= 0) g_nowake = 0;           // (an answer in the same moment as the time limit now and then is no fault)
+            if (w < 0 && en != EINTR && en != EFAULT && (en != ETIMEDOUT || *word != SENT)) { if (++g_nowake == 3) L(@"[PUMP] %s: the target's wake-up does not arrive (%d) - looking for the answers instead", p->name, en); }
+        }
 #ifdef RL_APP_ENGINE        // the app may be asleep in the background: a turn waits until it runs again, or has ended
-        if (now - t0 > 1000000000ull) { extern int inj_target_alive(void); if (!inj_target_alive()) return -1; usleep(now - t0 > 10000000000ull ? 20000 : 2000); continue; }
+        if (now - t0 > 1000000000ull) { extern int inj_target_alive(void); if (!inj_target_alive()) return -1; if (!slept) usleep(now - t0 > 10000000000ull ? 20000 : 2000); continue; }
 #endif
         if (now - t0 > (uint64_t)timeout_ms * 1000000ull) { L(@"[PUMP] %s: no answer within %d ms", p->name, timeout_ms); return -1; }
-        usleep(patient >= 5 ? 3000 : patient ? 1000 : now - t0 < 20000000 ? 50 : 500);
+        if (!slept) usleep(word && *word != SENT ? 50 : patient >= 5 ? 3000 : patient ? 1000 : now - t0 < 20000000 ? 50 : 500);
     }
     return 0;
 }
