@@ -1854,7 +1854,7 @@ Lloh214:
 	.section	__TEXT,__literal8,8byte_literals
 	.p2align	3, 0x0                          ; -- Begin function -[MWPassthroughWindow deviceOrientationDidChange:]
 lCPI15_0:
-	.quad	0x4012d97c7f3321d2              ; double 4.7123889803846897
+	.quad	0xbff921fb54442d18              ; double -1.5707963267948966
 lCPI15_1:
 	.quad	0x3ff921fb54442d18              ; double 1.5707963267948966
 lCPI15_2:
@@ -1895,10 +1895,10 @@ Lloh218:
 	cmp	x0, #1
 	b.eq	LBB15_5
 ; %bb.1:
-	cmp	x0, #3
+	cmp	x0, #4
 	b.eq	LBB15_4
 ; %bb.2:
-	cmp	x0, #4
+	cmp	x0, #3
 	b.ne	LBB15_7
 ; %bb.3:
 Lloh219:
