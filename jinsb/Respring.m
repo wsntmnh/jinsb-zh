@@ -38,9 +38,17 @@
 
     NSString *html = [NSString stringWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"respring" withExtension:@"html"] encoding:NSUTF8StringEncoding error:nil];
     if (!html) { self.label.text = @"应用包中缺少 respring.html。"; return; }
-    [self.web loadHTMLString:html baseURL:nil];
-    __weak typeof(self) ws = self;      // no SpringBoard restart within 20 s: this OS build does not react to the technique
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(20 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ if (ws && !ws.stopped) { [ws stop]; ws.label.text = @"注销未完成。\n此系统版本可能不支持此方法。"; } });
+    [self run:html attempt:1];
+}
+// No SpringBoard restart within 20 s: once more from the start (an iPhone 11 needed two or three tries), then give up.
+- (void)run:(NSString *)html attempt:(int)n {
+    self.loaded = self.requested = NO; [self.web loadHTMLString:html baseURL:nil];
+    __weak typeof(self) ws = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(20 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (!ws || ws.stopped) return;
+        if (n < 2) { [ws run:html attempt:n + 1]; return; }
+        [ws stop]; ws.label.text = @"注销未完成。\n请重试。";
+    });
 }
 - (void)viewDidLayoutSubviews { [super viewDidLayoutSubviews]; [self startIfReady]; }
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation { self.loaded = YES; [self startIfReady]; }
