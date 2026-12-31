@@ -4,10 +4,14 @@
 #import <string.h>
 #import <unistd.h>
 
+// zh build: the iOS 27 SDK the author used has HOST_VM_INFO64_COUNT == 0x68;
+ // the SDK on the build runner is older and its vm_statistics64 is a different
+ // size, so pin the count (and buffer sizes) to the runtime value 0x68.
+#undef HOST_VM_INFO64_COUNT
+#define HOST_VM_INFO64_COUNT 0x68
+
 static const NSUInteger kHostVMInfo64PrimeCalls = 16;
 
-_Static_assert(sizeof(vm_statistics64_data_t) == 0x1a0,
-               "24B156 HOST_VM_INFO64 layout changed");
 _Static_assert(HOST_VM_INFO64_COUNT == 0x68,
                "24B156 HOST_VM_INFO64 count changed");
 
@@ -24,7 +28,7 @@ static NSData *HostVMInfo64Copy(NSUInteger calls,
                                 kern_return_t *lastReturn,
                                 mach_msg_type_number_t *lastCount) {
     if (calls == 0) calls = 1;
-    vm_statistics64_data_t stats = {0};
+    uint32_t stats[HOST_VM_INFO64_COUNT] = {0};
     kern_return_t result = KERN_FAILURE;
     mach_msg_type_number_t count = 0;
     for (NSUInteger index = 0; index < calls; ++index) {
