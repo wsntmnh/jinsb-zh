@@ -408,14 +408,17 @@ static NSString *nhClassicFormat(unsigned long long bytesPerSecond) {
     return [NSString stringWithFormat:@"%.2f MB/s", b / 1048576.0];
 }
 
+// SpringBoard has more scenes than the one of its interface (the Dynamic Island and its curtain have their own, and
+// connectedScenes has no order): the line belongs into the interface's, a scene with the role of an application.
 static UIWindowScene *nhForegroundScene(void) {
-    UIWindowScene *any = nil;
+    UIWindowScene *best = nil; int bestScore = -1;
     for (UIScene *s in [UIApplication sharedApplication].connectedScenes) {
         if (![s isKindOfClass:[UIWindowScene class]]) continue;
-        any = (UIWindowScene *)s;
-        if (s.activationState == UISceneActivationStateForegroundActive) return any;
+        int score = (s.activationState == UISceneActivationStateForegroundActive ? 1 : 0) +
+                    ([s.session.role isEqualToString:UIWindowSceneSessionRoleApplication] ? 2 : 0);
+        if (score > bestScore) { bestScore = score; best = (UIWindowScene *)s; }
     }
-    return any;
+    return best;
 }
 
 // The line is centred in its window's root view (which turns with the interface), not in screen coordinates.
@@ -448,7 +451,24 @@ static void nhClassicSetColor(UIColor *c) {
 %end
 %end
 
+// After the phone was locked the window can be left hidden, or in a scene that is gone: every two seconds it is
+// looked at, and brought back.
+static void nhClassicKeepShown(void) {
+    static unsigned ticks;
+    if (!nhWindow || (++ticks & 1)) return;
+    @try {
+        UIWindowScene *scene = nhWindow.windowScene;
+        BOOL lost = !scene || scene.activationState == UISceneActivationStateUnattached, hidden = nhWindow.hidden;
+        if (!lost && !hidden) return;
+        if (lost && (scene = nhForegroundScene())) nhWindow.windowScene = scene;
+        nhWindow.hidden = NO;
+        nhClassicLayout(YES);
+        NSLog(@"[NetHUD] the line was gone (%@) - shown again", lost ? @"no scene" : @"hidden");
+    } @catch (__unused NSException *e) {}
+}
+
 static void nhClassicTick(void) {
+    nhClassicKeepShown();
     unsigned long long rx, tx;
     nhReadCounters(&rx, &tx);
     unsigned long long down = rx > nhRx ? rx - nhRx : 0, up = tx > nhTx ? tx - nhTx : 0;
