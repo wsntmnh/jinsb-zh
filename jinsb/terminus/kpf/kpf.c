@@ -326,9 +326,19 @@ static int in_code(const KPFCode *code, uint64_t address) {
 // opens with a `BTI c` landing pad; the return-address signing instruction
 // that follows differs between arm64e (PACIBSP) and arm64e.x1 (PACIBSPPC),
 // and leaf functions have none.
+//
+// The 27.0 betas leave the landing pad out of functions that are only called
+// directly: those open with the signing instruction itself.
+static int opens_function(const KPFCode *code, uint64_t a) {
+    uint32_t w = insn_at(code, a);
+    if (w == KPF_BTI_C) return 1;
+    if (w != KPF_PACIBSP && w != KPF_PACIBSPPC) return 0;
+    return a == code->vmaddr || insn_at(code, a - 4) != KPF_BTI_C;
+}
+
 static uint64_t function_start(const KPFCode *code, uint64_t address) {
     for (uint64_t a = address; in_code(code, a); a -= 4) {
-        if (insn_at(code, a) == KPF_BTI_C) return a;
+        if (opens_function(code, a)) return a;
         if (a == code->vmaddr) break;
     }
     return 0;
@@ -336,7 +346,7 @@ static uint64_t function_start(const KPFCode *code, uint64_t address) {
 
 static uint64_t function_end(const KPFCode *code, uint64_t start) {
     for (uint64_t a = start + 4; in_code(code, a); a += 4) {
-        if (insn_at(code, a) == KPF_BTI_C) return a;
+        if (opens_function(code, a)) return a;
     }
     return code->vmaddr + code->size;
 }
@@ -868,6 +878,13 @@ static int kpf_host_stats(KPFContext *c, KPFResult *r) {
                 adrp_add(pc - 20, rd32(code.code + off - 20),
                          rd32(code.code + off - 16), &lockAddress)) continue;
             variant = "maddpt";
+        // 27.0 betas: adrp/add cache ; mov w9, #0x28 ; umaddl x8, w23, w9, x8
+        } else if (rd32(code.code + off + 8) == 0x52800509u &&
+                   rd32(code.code + off + 12) == 0x9ba922e8u) {
+            if (adrp_add(pc, w0, rd32(code.code + off + 4), &cache) ||
+                adrp_add(pc - 20, rd32(code.code + off - 20),
+                         rd32(code.code + off - 16), &lockAddress)) continue;
+            variant = "umaddl";
         } else {
             continue;
         }
