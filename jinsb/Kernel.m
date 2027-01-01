@@ -97,6 +97,12 @@ int kernel_run(void (*hook)(void)) {
     task = [app beginBackgroundTaskWithName:@"kernel session" expirationHandler:^{ app_log("[K] background time is over while the kernel session is open"); [app endBackgroundTask:task]; task = UIBackgroundTaskInvalid; }];
     // The plan that worked on this device before is kept (see gKRWExtGenericS9).
     NSUserDefaults *ud = NSUserDefaults.standardUserDefaults; gKRWExtGenericS9 = [ud boolForKey:@"krw.genericS9"];
+    // The layout first: when iOS has emptied Library/Caches the kernelcache is downloaded again, which must not happen with the session open (#93).
+    { extern krw_log_block_t gKRWExtLogger; gKRWExtLogger = logger; }
+    if (!krw_process_layout(&gLayout) && [krw_ext_last_error() containsString:@"could not be downloaded"]) {
+        NSArray *lines; @synchronized (tail) { lines = [tail copy]; } for (NSString *line in lines) app_log(line.UTF8String);
+        L(@"[K] RESULT: %@", krw_ext_last_error()); if (task != UIBackgroundTaskInvalid) [app endBackgroundTask:task];
+        return -1; }
     int s = krw_init(logger);
     if (s != KRWStatusOK && !gKRWExtGenericS9 && [krw_last_error() containsString:@"did not reach the pinned post-store failure: loaded=1"]) {
         L(@"[K] the native zero model loaded completely on this device (%@): trying the generic models", krw_last_error());

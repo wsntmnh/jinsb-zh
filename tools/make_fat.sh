@@ -11,6 +11,7 @@ rm -rf "$OUT/$NAME.app"; mkdir -p "$OUT"; cp -R "$APP" "$OUT/"; X="$OUT/$NAME.ap
 codesign -d --entitlements "$OUT/ent.plist" --xml "$X" 2>/dev/null
 codesign -d --extract-certificates="$OUT/cert" "$APP" 2>/dev/null
 HASH=$(openssl x509 -inform DER -in "$OUT/cert0" -noout -fingerprint -sha1 | sed 's/.*=//;s/://g')
+codesign --remove-signature "$X/$NAME"; strip -S "$X/$NAME" 2>/dev/null      # (debug symbols hold the paths of this Mac)
 cp "$X/$NAME" "$OUT/$NAME.arm64e"; cp "$X/$NAME" "$OUT/$NAME.x1"
 python3 - "$OUT/$NAME.x1" <<'PY'
 import sys, struct

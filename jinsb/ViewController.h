@@ -3,6 +3,7 @@
 @interface ViewController : UIViewController       // storyboard placeholder
 @end
 @interface MainViewController : UIViewController
++ (instancetype)shared;      // one for the app: a shortcut may have started the injection before there is a window
 @end
 void respring_present(UIViewController *host);     // Respring.m
 // app log (Documents/jinsb_log.txt + on screen)

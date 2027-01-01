@@ -15,6 +15,9 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     signal(SIGTERM, SIG_IGN); static dispatch_source_t term; term = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0));
     dispatch_source_set_event_handler(term, ^{ extern int g_rl_ready; extern void rl_hooks_remove_all(void); if (g_rl_ready) rl_hooks_remove_all(); exit(0); }); dispatch_resume(term);
+    // test aid: what the action of the Shortcuts app does, for a start without a window (devicectl ... --no-activate)
+    extern void inject_in_background(void (^)(NSString *)); extern void app_log(const char *);
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"shortcut"]) inject_in_background(^(NSString *why) { app_log([@"[INJ] shortcut: " stringByAppendingString:why ?: @"the tweaks run"].UTF8String); });
     return YES;
 }
 

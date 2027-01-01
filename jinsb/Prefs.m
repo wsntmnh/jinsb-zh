@@ -15,6 +15,8 @@ static NSArray<NSString *> *theme_options(void) {
     for (NSString *n in [[fm contentsOfDirectoryAtPath:dir error:nil] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]) { BOOL d = NO; if ([fm fileExistsAtPath:[[dir stringByAppendingPathComponent:n] stringByAppendingPathComponent:@"IconBundles"] isDirectory:&d] && d) [a addObject:n]; }
     return a;
 }
+NSArray<NSString *> *jinsb_font_options(void);         // Fonts.m
+NSArray<NSString *> *jinsb_keyboard_pictures(void);    // KeyboardStyle.m
 NSArray<NSString *> *jinsb_cylinder_options(void);     // Cylinder/CylinderDriver.m
 
 static NSDictionary *row(NSString *key, NSString *title, PrefKind kind, id def, NSDictionary *more) {
@@ -59,7 +61,9 @@ static NSDictionary<NSString *, NSArray<NSDictionary *> *> *Schema(void) {
             SW(@"hideLabels", @"Hide icon names on the home screen", YES),
             SW(@"hideLabelsFolders", @"Hide icon names in folders", YES),
             SW(@"hideLabelsAppLibrary", @"Hide icon names in the App Library", YES),
-            NOTE(@"These three take effect at the next injection. Everything else is set in Atria's own editor on the home screen."),
+            SW(@"showWelcome", @"Welcome text on the first page", YES),
+            SW(@"showWeatherIcon", @"Weather icon next to the welcome text", YES),
+            NOTE(@"These take effect at the next injection. Everything else is set in Atria's own editor on the home screen."),
         ],
         @"RealActionButton": @[
             CH(@"single", @"One press", @"Flashlight", @"Nothing", @"As when held", @"Flashlight", @"Camera", @"Silent mode", @"Screenshot", @"Lock", @"ClipLog", @"App", @"Shortcut"),
@@ -79,6 +83,18 @@ static NSDictionary<NSString *, NSArray<NSDictionary *> *> *Schema(void) {
         @"Themes": @[
             row(@"theme", @"Theme", PrefChoice, @"None", @{ @"options": theme_options() }),
             NOTE(@"Icon themes made for SnowBoard or Anemone. In the Files app put the theme's folder (the one with \"IconBundles\" in it) into On My iPhone > jinsb > Themes, then open this app again. Icons on the home screen, in the dock and in the App Library change; folder previews do not."),
+        ],
+        @"Fonts": @[
+            row(@"font", @"Font", PrefChoice, @"None", @{ @"options": jinsb_font_options() }),
+            SL(@"size", @"Size (%)", 100, 70, 130, 5),
+            NOTE(@"The font of the home screen, the lock screen, notifications and Control Centre; no file of iOS is changed. For a font of your own put the ttf or otf file, or a folder with its regular and bold files, into On My iPhone > jinsb > Fonts in the Files app, then open this app again. Apps, the status bar clock and some texts of iOS keep their font."),
+        ],
+        @"KeyboardStyle": @[
+            CH(@"look", @"Look", @"Black", @"Black", @"Picture", @"Colour", @"As in iOS"),
+            row(@"picture", @"Picture", PrefChoice, @"None", @{ @"options": jinsb_keyboard_pictures() }),
+            SL(@"dim", @"Darken the picture (%)", 40, 0, 90, 5),
+            TX(@"color", @"Colour (RRGGBB)", @"1B2A4A"),
+            NOTE(@"For the keyboard of all apps. In the Files app put pictures into On My iPhone > jinsb > Keyboard, then open this app again. After Inject the keyboard shows for a few seconds; keep jinsb open until it is gone. The look also stays when this tweak is turned off or jinsb is closed: choose \"As in iOS\" to take it away."),
         ],
         @"Cylinder": @[
             row(@"effect", @"Effect", PrefChoice, @"Cube", @{ @"options": jinsb_cylinder_options() }),
@@ -152,6 +168,7 @@ static NSDictionary *stored(void) {
     for (NSString *k in all) if (ours(k)) m[k] = all[k]; return m;
 }
 void prefs_keep_copy(void) {
+    static BOOL done; if (done) return; done = YES;      // (main thread: the window or a shortcut, whichever is first)
     NSDictionary *copy = [NSDictionary dictionaryWithContentsOfFile:copy_path()], *now = stored(); int restored = 0;
     for (NSString *k in copy) if (ours(k) && !now[k]) { [NSUserDefaults.standardUserDefaults setObject:copy[k] forKey:k]; restored++; }
     rl_log(@"[PREFS] %lu settings stored%@", (unsigned long)now.count, restored ? [NSString stringWithFormat:@", %d more were missing and came back from the copy", restored] : @"");

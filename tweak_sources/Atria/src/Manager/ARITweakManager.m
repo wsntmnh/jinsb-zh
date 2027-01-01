@@ -680,7 +680,7 @@
     if(!key) return nil;
     id v = _prefCache[key];
     // the label switches are in jinsb's Tweaks tab: Atria's settings bundle is not there
-    if(!v) { v = ([key hasPrefix:@"hideLabels"] ? rl_pref("Atria", key.UTF8String) : [_preferences objectForKey:key]) ?: [NSNull null]; _prefCache[key] = v; }
+    if(!v) { v = ([key hasPrefix:@"hideLabels"] || [key isEqualToString:@"showWelcome"] || [key isEqualToString:@"showWeatherIcon"] ? rl_pref("Atria", key.UTF8String) : [_preferences objectForKey:key]) ?: [NSNull null]; _prefCache[key] = v; }
     return v == [NSNull null] ? nil : v;
 }
 
@@ -916,3 +916,4 @@ static void ARIOptionalHooksChanged(void) {
 }
 
 @end
+

@@ -12,6 +12,7 @@
 #define g_inj_armed ae1_g_inj_armed
 #define g_inj_excname ae1_g_inj_excname
 #define g_inj_excport ae1_g_inj_excport
+#define g_inj_latest ae1_g_inj_latest
 #define g_inj_local ae1_g_inj_local
 #define g_inj_main_thread_port ae1_g_inj_main_thread_port
 #define g_inj_ready ae1_g_inj_ready
@@ -157,6 +158,7 @@
 #define rl_raw ae1_rl_raw
 #define rl_raw2 ae1_rl_raw2
 #define rl_raw_conv ae1_rl_raw_conv
+#define rl_refused ae1_rl_refused
 #define rl_release_later ae1_rl_release_later
 #define rl_release_owned ae1_rl_release_owned
 #define rl_remote_class ae1_rl_remote_class

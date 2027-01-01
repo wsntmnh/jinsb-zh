@@ -40,12 +40,12 @@ jobs:
           lipo -create /tmp/jinsb.arm64e /tmp/jinsb.x1 -output "$APP/jinsb"
           lipo -archs "$APP/jinsb" || true
           file "$APP/jinsb"
-          rm -rf Payload "jinsb2.1.2中文版.ipa"
+          rm -rf Payload "jinsb2.3.2中文版.ipa"
           mkdir Payload && cp -R "$APP" Payload/
-          zip -qry "jinsb2.1.2中文版.ipa" Payload
+          zip -qry "jinsb2.3.2中文版.ipa" Payload
           ls -lh *.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: jinsb-zh-ipa
-          path: "jinsb2.1.2中文版.ipa"
+          path: "jinsb2.3.2中文版.ipa"
           retention-days: 30
