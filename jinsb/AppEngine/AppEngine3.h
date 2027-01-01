@@ -202,6 +202,7 @@
 #define rl_when_app_gone ae3_rl_when_app_gone
 #define script_adopt ae3_script_adopt
 #define script_eval ae3_script_eval
+#define script_is_loaded ae3_script_is_loaded
 #define script_is_running ae3_script_is_running
 #define script_set_active ae3_script_set_active
 #define script_start ae3_script_start

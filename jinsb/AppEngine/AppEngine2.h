@@ -202,6 +202,7 @@
 #define rl_when_app_gone ae2_rl_when_app_gone
 #define script_adopt ae2_script_adopt
 #define script_eval ae2_script_eval
+#define script_is_loaded ae2_script_is_loaded
 #define script_is_running ae2_script_is_running
 #define script_set_active ae2_script_set_active
 #define script_start ae2_script_start

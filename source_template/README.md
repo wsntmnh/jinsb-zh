@@ -26,6 +26,7 @@ jinsb runs it itself and passes every call on. A script need not care which of t
 | `hook("Name", "selector:", (self, orig, ...args) => {})` | replaces a method; `"+Name"` for a class method. Return a value if the method has one |
 | `after(seconds, fn)`, `every(seconds, fn)` | timers; `every` returns a function that stops it |
 | `pref("key")`, `onPrefs(fn)` | the settings of `package.json`, and a call when one changes |
+| `setPref("key", value)` | changes a setting, as if the user had done it (`onPrefs` is called too) |
 | `onSwitch(on => {})` | the tweak was switched on or off in the app: put back what you changed, or apply it again |
 | `whenGone(obj, "setHidden:", 0)` | a message SpringBoard sends by itself if the app goes away (whole-number argument). It matters only while jinsb runs the script: a script that lives in SpringBoard stays |
 | `traffic()` | `[received, sent]`: the bytes over Wi-Fi, mobile data and cable since the start of the device |
