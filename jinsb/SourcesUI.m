@@ -109,7 +109,10 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
     return cell;
 }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
-    return s == 3 && [self installed] ? (g_rl_ready ? T(@"The tweak is running. Its switch is in the Tweaks tab.") : T(@"The tweak starts with the next Inject. Its switch is in the Tweaks tab.")) : nil;
+    if (s != 3 || ![self installed]) return nil;
+    if ([_package[@"app"] isKindOfClass:NSString.class]) return T(@"The tweak starts when you inject its app in the Apps tab. Its switch is there too.");
+    if (!rl_tweak_on(_package[@"id"])) return T(@"The tweak is off. Its switch is in the Tweaks tab.");
+    return g_rl_ready ? T(@"The tweak is running. Its switch is in the Tweaks tab.") : T(@"The tweak starts with the next Inject. Its switch is in the Tweaks tab.");
 }
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES]; if (ip.section != 3) return; NSString *identifier = _package[@"id"];

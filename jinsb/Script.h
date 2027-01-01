@@ -3,6 +3,8 @@
 //  through the same bridge as the compiled tweaks: messages to objects, method hooks, timers, settings.
 #import <Foundation/Foundation.h>
 
+// Takes over the tweaks an earlier run of this app left in the target, and ends those that are switched off by now.
+void script_adopt(void);
 // Starts every installed script tweak that is switched on. Called once the bridge is ready (after the compiled
 // tweaks' constructors).
 void script_start_all(void);

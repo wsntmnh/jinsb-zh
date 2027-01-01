@@ -103,7 +103,7 @@ NSString *sources_add(NSString *url) {
     if (url.length && ![url containsString:@"://"]) url = [@"https://" stringByAppendingString:url];
     NSURL *u = [NSURL URLWithString:url];
     if (!u.host.length || !([u.scheme isEqualToString:@"https"] || [u.scheme isEqualToString:@"http"])) return T(@"That is not a web address.");
-    @synchronized (gLock) { for (NSDictionary *s in gSources) if ([s[@"url"] isEqualToString:url]) return T(@"That source is already in the list.");
+    @synchronized (gLock) { for (NSDictionary *s in gSources) if ([index_url(s[@"url"]) isEqual:index_url(url)]) return T(@"That source is already in the list.");
         [gSources addObject:[@{ @"url": url, @"name": u.host, @"packages": @[] } mutableCopy]]; }
     save_list(); changed(); fetch(url, nil);
     return nil;
