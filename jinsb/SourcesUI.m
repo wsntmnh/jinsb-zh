@@ -202,7 +202,7 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
 @interface PackagesViewController : UITableViewController
 @property (nonatomic, copy) NSString *url;
 @end
-@implementation PackagesViewController { NSDictionary *_source; NSArray<NSString *> *_sections; NSDictionary<NSString *, NSArray *> *_bySection; NSArray<NSDictionary *> *_installed; }
+@implementation PackagesViewController { NSDictionary *_source; NSArray<NSString *> *_sections; NSDictionary<NSString *, NSArray *> *_bySection; }
 - (instancetype)initWithURL:(NSString *)url { if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) _url = [url copy]; return self; }
 - (void)viewDidLoad {
     [super viewDidLoad]; [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"p"]; self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 76;
@@ -214,28 +214,17 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
     for (NSDictionary *p in _source[@"packages"]) { NSString *section = [p[@"section"] isKindOfClass:NSString.class] && [p[@"section"] length] ? p[@"section"] : @"Tweaks";
         if (!by[section]) by[section] = [NSMutableArray array]; [by[section] addObject:p]; }
     for (NSString *k in by) [by[k] sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [a[@"name"] caseInsensitiveCompare:b[@"name"]]; }];
-    _bySection = by; _sections = [by.allKeys sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)];
-    NSMutableArray *installed = [NSMutableArray array];
-    for (NSDictionary *p in _source[@"packages"]) if (sources_installed_package(p[@"id"])) [installed addObject:p];
-    [installed sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [a[@"name"] caseInsensitiveCompare:b[@"name"]]; }];
-    _installed = installed; [self.tableView reloadData];
+    _bySection = by; _sections = [by.allKeys sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)]; [self.tableView reloadData];
 }
-- (BOOL)isInstalledSection:(NSInteger)s { return s == 0 && _installed.count > 0; }
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return MAX(1, (NSInteger)_sections.count + (_installed.count ? 1 : 0)); }
-- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s {
-    if ([self isInstalledSection:s]) return (NSInteger)_installed.count;
-    NSInteger i = s - (_installed.count ? 1 : 0); return _sections.count ? (NSInteger)_bySection[_sections[i]].count : 0; }
-- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s {
-    if ([self isInstalledSection:s]) return [NSString stringWithFormat:@"%@ (%lu)", T(@"Installed"), (unsigned long)_installed.count];
-    NSInteger i = s - (_installed.count ? 1 : 0); return _sections.count ? _sections[i] : nil; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return MAX(1, (NSInteger)_sections.count); }
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return _sections.count ? (NSInteger)_bySection[_sections[s]].count : 0; }
+- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s { return _sections.count ? _sections[s] : nil; }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
-    if (_sections.count) { if (s != (NSInteger)_sections.count - 1 + (_installed.count ? 1 : 0)) return nil; NSMutableArray *a = [NSMutableArray array]; if ([_source[@"description"] length]) [a addObject:_source[@"description"]];
+    if (_sections.count) { if (s != (NSInteger)_sections.count - 1) return nil; NSMutableArray *a = [NSMutableArray array]; if ([_source[@"description"] length]) [a addObject:_source[@"description"]];
         if (_source[@"error"]) [a addObject:[NSString stringWithFormat:T(@"This source could not be refreshed, the list may be old: %@."), _source[@"error"]]]; return a.count ? [a componentsJoinedByString:@"\n\n"] : nil; }
     return _source[@"error"] ? [NSString stringWithFormat:T(@"This source could not be read: %@."), _source[@"error"]] : T(@"This source has no tweaks.");
 }
-- (NSDictionary *)packageAtIndexPath:(NSIndexPath *)ip {
-    if ([self isInstalledSection:ip.section]) return _installed[ip.row];
-    return _bySection[_sections[ip.section - (_installed.count ? 1 : 0)]][ip.row]; }
+- (NSDictionary *)packageAtIndexPath:(NSIndexPath *)ip { return _bySection[_sections[ip.section]][ip.row]; }
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"p" forIndexPath:ip]; show_package(cell, [self packageAtIndexPath:ip], self); return cell;
 }
@@ -246,11 +235,11 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
 @end
 
 // ---------------- the list of sources ----------------
-// Above the sources: the updates, when there are any.
-@implementation SourcesViewController { NSArray<NSDictionary *> *_sources, *_updates; NSArray<NSString *> *_waiting; BOOL _updating; }
+// Above the sources: the updates, when there are any. Below them: everything installed, from every source.
+@implementation SourcesViewController { NSArray<NSDictionary *> *_sources, *_updates, *_installed; NSDictionary<NSString *, NSString *> *_names; NSArray<NSString *> *_waiting; BOOL _updating; }
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title = T(@"Sources"); [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"s"]; [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"u"]; self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 76;
+    [super viewDidLoad]; self.title = T(@"Sources"); [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"s"]; [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"u"]; [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"i"]; self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 76;
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:self action:@selector(add)];
     self.refreshControl = [UIRefreshControl new]; [self.refreshControl addTarget:self action:@selector(refresh) forControlEvents:UIControlEventValueChanged];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(reload) name:SourcesChanged object:nil]; search_sources(self, nil); [self reload];
@@ -273,10 +262,21 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
     }
 }
 - (void)reload {
-    _sources = sources_all(); _updates = sources_updates(); _waiting = sources_waiting(); [self.tableView reloadData];
+    _sources = sources_all(); _updates = sources_updates(); _waiting = sources_waiting();
+    NSMutableDictionary *names = [NSMutableDictionary dictionary]; for (NSDictionary *s in _sources) names[s[@"url"]] = s[@"name"]; _names = names;
+    NSMutableArray *installed = [NSMutableArray array];
+    for (NSDictionary *have in sources_installed()) [installed addObject:sources_available_package(have[@"id"]) ?: have];
+    [installed sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [a[@"name"] caseInsensitiveCompare:b[@"name"]]; }];
+    _installed = installed; [self.tableView reloadData];
     self.navigationController.tabBarItem.badgeValue = _updates.count ? @(_updates.count).stringValue : nil;
 }
-- (BOOL)isUpdates:(NSInteger)section { return section == 0 && (_updates.count || _waiting.count); }
+// The sections, top to bottom: updates (when there are any), the sources, everything installed.
+- (NSArray<NSString *> *)kinds {
+    NSMutableArray *k = [NSMutableArray array]; if (_updates.count || _waiting.count) [k addObject:@"updates"];
+    [k addObject:@"sources"]; if (_installed.count) [k addObject:@"installed"]; return k;
+}
+- (BOOL)isUpdates:(NSInteger)section { return [[self kinds][section] isEqualToString:@"updates"]; }
+- (BOOL)isInstalled:(NSInteger)section { return [[self kinds][section] isEqualToString:@"installed"]; }
 - (void)updateAll {
     if (_updating) return; _updating = YES; [self.tableView reloadData]; __weak typeof(self) me = self;
     sources_update_all(^(NSString *error) { typeof(self) s = me; if (!s) return; s->_updating = NO; [s reload]; if (error) show_error(s, T(@"Not everything was updated"), error); });
@@ -290,18 +290,29 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
     [a addAction:[UIAlertAction actionWithTitle:T(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:a animated:YES completion:nil];
 }
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return [self isUpdates:0] ? 2 : 1; }
-- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return ![self isUpdates:s] ? _sources.count : _updates.count > 1 ? _updates.count + 1 : _updates.count; }       // (the last row: update all)
-- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s { return ![self isUpdates:0] ? nil : s ? T(@"Sources") : T(@"Updates"); }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return (NSInteger)[self kinds].count; }
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s {
+    if ([self isUpdates:s]) return _updates.count > 1 ? _updates.count + 1 : _updates.count;       // (the last row: update all)
+    return [self isInstalled:s] ? (NSInteger)_installed.count : (NSInteger)_sources.count; }
+- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s {
+    if ([self kinds].count < 2) return nil;
+    if ([self isUpdates:s]) return T(@"Updates");
+    if ([self isInstalled:s]) return [NSString stringWithFormat:@"%@ (%lu)", T(@"Installed"), (unsigned long)_installed.count];
+    return T(@"Sources"); }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
     if ([self isUpdates:s]) { if (!_waiting.count) return nil; NSMutableArray *names = [NSMutableArray array]; for (NSString *i in _waiting) [names addObject:sources_installed_package(i)[@"name"] ?: i];
         return [NSString stringWithFormat:T(@"Updated, but the old version is still running: %@. Close jinsb, open it again and tap Inject."), [names componentsJoinedByString:@", "]]; }
+    if ([self isInstalled:s]) return nil;
     return T(@"Pull down to check the sources again. Swipe a source to remove it; its installed tweaks stay. Touch and hold one to copy its address."); }
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     if ([self isUpdates:ip.section]) {
         if (ip.row < (NSInteger)_updates.count) { SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"u" forIndexPath:ip]; show_package(cell, _updates[ip.row], self); if (_updating) cell.button.enabled = NO; return cell; }
         UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil]; cell.textLabel.text = _updating ? T(@"Updating…") : T(@"Update All");
         cell.textLabel.textAlignment = NSTextAlignmentCenter; cell.textLabel.textColor = _updating ? UIColor.secondaryLabelColor : self.view.tintColor; cell.accessibilityTraits |= UIAccessibilityTraitButton; return cell; }
+    if ([self isInstalled:ip.section]) {
+        SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"i" forIndexPath:ip]; NSDictionary *p = _installed[ip.row]; show_package(cell, p, self);
+        if (_names[p[@"source"]]) cell.line1.text = [NSString stringWithFormat:@"%@ · %@", cell.line1.text, _names[p[@"source"]]];
+        return cell; }
     NSDictionary *s = _sources[ip.row]; SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"s" forIndexPath:ip]; BOOL own = [s[@"url"] isEqualToString:kDefaultSourceURL];
     cell.title.text = s[@"name"]; cell.line1.text = own ? T(@"Built in") : s[@"url"]; NSUInteger n = [s[@"packages"] count];
     cell.line2.text = s[@"error"] && !n ? [NSString stringWithFormat:T(@"Not usable: %@"), s[@"error"]] : [NSString stringWithFormat:n == 1 ? T(@"%lu tweak") : T(@"%lu tweaks"), (unsigned long)n];
@@ -311,14 +322,15 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES];
     if ([self isUpdates:ip.section]) { if (ip.row < (NSInteger)_updates.count) [self.navigationController pushViewController:[[PackageViewController alloc] initWithPackage:_updates[ip.row]] animated:YES]; else [self updateAll]; return; }
+    if ([self isInstalled:ip.section]) { [self.navigationController pushViewController:[[PackageViewController alloc] initWithPackage:_installed[ip.row]] animated:YES]; return; }
     [self.navigationController pushViewController:[[PackagesViewController alloc] initWithURL:_sources[ip.row][@"url"]] animated:YES];
 }
 - (UIContextMenuConfiguration *)tableView:(UITableView *)tv contextMenuConfigurationForRowAtIndexPath:(NSIndexPath *)ip point:(CGPoint)point {
-    return [self isUpdates:ip.section] ? nil : source_menu(_sources[ip.row][@"url"], self, [tv cellForRowAtIndexPath:ip]);
+    return [self isUpdates:ip.section] || [self isInstalled:ip.section] ? nil : source_menu(_sources[ip.row][@"url"], self, [tv cellForRowAtIndexPath:ip]);
 }
-- (BOOL)tableView:(UITableView *)tv canEditRowAtIndexPath:(NSIndexPath *)ip { return ![self isUpdates:ip.section] && ![_sources[ip.row][@"url"] isEqualToString:kDefaultSourceURL]; }
+- (BOOL)tableView:(UITableView *)tv canEditRowAtIndexPath:(NSIndexPath *)ip { return ![self isUpdates:ip.section] && ![self isInstalled:ip.section] && ![_sources[ip.row][@"url"] isEqualToString:kDefaultSourceURL]; }
 - (UISwipeActionsConfiguration *)tableView:(UITableView *)tv trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)ip {
-    if ([self isUpdates:ip.section]) return nil;
+    if ([self isUpdates:ip.section] || [self isInstalled:ip.section]) return nil;
     NSString *url = _sources[ip.row][@"url"]; if ([url isEqualToString:kDefaultSourceURL]) return nil;
     return [UISwipeActionsConfiguration configurationWithActions:@[[UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:T(@"Remove") handler:^(UIContextualAction *a, UIView *v, void (^done)(BOOL)) { sources_remove(url); done(YES); }]]];
 }
