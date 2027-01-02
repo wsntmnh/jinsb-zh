@@ -319,3 +319,9 @@
 "Nothing found." = "未找到结果。";
 "None of them is on" = "均未开启";
 "its repo.json has a mistake: %@" = "其 repo.json 有错误：%@";
+"One-Tap Update" = "一键更新";
+"Checking…" = "检查中…";
+"All tweaks are up to date" = "所有插件已是最新";
+"%lu tweaks can be updated" = "%lu 个插件可以更新";
+"All updates installed" = "全部更新完成";
+"Updated tweaks keep their switch and settings. If an old version is still running, close jinsb, open it again and tap Inject." = "更新后开关和设置保持不变。如旧版本仍在运行，请关闭 jinsb，重新打开并点按“注入”。";
