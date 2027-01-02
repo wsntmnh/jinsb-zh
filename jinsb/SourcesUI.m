@@ -202,7 +202,7 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
 @interface PackagesViewController : UITableViewController
 @property (nonatomic, copy) NSString *url;
 @end
-@implementation PackagesViewController { NSDictionary *_source; NSArray<NSString *> *_sections; NSDictionary<NSString *, NSArray *> *_bySection; }
+@implementation PackagesViewController { NSDictionary *_source; NSArray<NSString *> *_sections; NSDictionary<NSString *, NSArray *> *_bySection; NSArray<NSDictionary *> *_installed; }
 - (instancetype)initWithURL:(NSString *)url { if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) _url = [url copy]; return self; }
 - (void)viewDidLoad {
     [super viewDidLoad]; [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"p"]; self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 76;
@@ -214,22 +214,34 @@ static UISearchController *search_sources(UIViewController *page, NSString *url)
     for (NSDictionary *p in _source[@"packages"]) { NSString *section = [p[@"section"] isKindOfClass:NSString.class] && [p[@"section"] length] ? p[@"section"] : @"Tweaks";
         if (!by[section]) by[section] = [NSMutableArray array]; [by[section] addObject:p]; }
     for (NSString *k in by) [by[k] sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [a[@"name"] caseInsensitiveCompare:b[@"name"]]; }];
-    _bySection = by; _sections = [by.allKeys sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)]; [self.tableView reloadData];
+    _bySection = by; _sections = [by.allKeys sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)];
+    NSMutableArray *installed = [NSMutableArray array];
+    for (NSDictionary *p in _source[@"packages"]) if (sources_installed_package(p[@"id"])) [installed addObject:p];
+    [installed sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [a[@"name"] caseInsensitiveCompare:b[@"name"]]; }];
+    _installed = installed; [self.tableView reloadData];
 }
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return MAX(1, (NSInteger)_sections.count); }
-- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return _sections.count ? (NSInteger)_bySection[_sections[s]].count : 0; }
-- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s { return _sections.count ? _sections[s] : nil; }
+- (BOOL)isInstalledSection:(NSInteger)s { return s == 0 && _installed.count > 0; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return MAX(1, (NSInteger)_sections.count + (_installed.count ? 1 : 0)); }
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s {
+    if ([self isInstalledSection:s]) return (NSInteger)_installed.count;
+    NSInteger i = s - (_installed.count ? 1 : 0); return _sections.count ? (NSInteger)_bySection[_sections[i]].count : 0; }
+- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s {
+    if ([self isInstalledSection:s]) return [NSString stringWithFormat:@"%@ (%lu)", T(@"Installed"), (unsigned long)_installed.count];
+    NSInteger i = s - (_installed.count ? 1 : 0); return _sections.count ? _sections[i] : nil; }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
-    if (_sections.count) { if (s != (NSInteger)_sections.count - 1) return nil; NSMutableArray *a = [NSMutableArray array]; if ([_source[@"description"] length]) [a addObject:_source[@"description"]];
+    if (_sections.count) { if (s != (NSInteger)_sections.count - 1 + (_installed.count ? 1 : 0)) return nil; NSMutableArray *a = [NSMutableArray array]; if ([_source[@"description"] length]) [a addObject:_source[@"description"]];
         if (_source[@"error"]) [a addObject:[NSString stringWithFormat:T(@"This source could not be refreshed, the list may be old: %@."), _source[@"error"]]]; return a.count ? [a componentsJoinedByString:@"\n\n"] : nil; }
     return _source[@"error"] ? [NSString stringWithFormat:T(@"This source could not be read: %@."), _source[@"error"]] : T(@"This source has no tweaks.");
 }
+- (NSDictionary *)packageAtIndexPath:(NSIndexPath *)ip {
+    if ([self isInstalledSection:ip.section]) return _installed[ip.row];
+    return _bySection[_sections[ip.section - (_installed.count ? 1 : 0)]][ip.row]; }
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
-    NSDictionary *p = _bySection[_sections[ip.section]][ip.row]; SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"p" forIndexPath:ip]; show_package(cell, p, self); return cell;
+    SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"p" forIndexPath:ip]; show_package(cell, [self packageAtIndexPath:ip], self); return cell;
 }
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES];
-    [self.navigationController pushViewController:[[PackageViewController alloc] initWithPackage:_bySection[_sections[ip.section]][ip.row]] animated:YES];
+    [self.navigationController pushViewController:[[PackageViewController alloc] initWithPackage:[self packageAtIndexPath:ip]] animated:YES];
 }
 @end
 
