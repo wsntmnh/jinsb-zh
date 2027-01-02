@@ -100,7 +100,7 @@ static UIImage *tweak_icon(UIImage *image) {        // 32 pt; nil: a placeholder
 }
 @interface TweaksViewController () <UISearchResultsUpdating>
 @end
-@implementation TweaksViewController { NSArray<NSString *> *_names, *_on, *_off; NSArray<NSDictionary *> *_installed; NSDictionary<NSString *, NSDictionary *> *_packages; NSString *_query; }
+@implementation TweaksViewController { NSArray<NSString *> *_names, *_on, *_off; NSArray<NSDictionary *> *_installed; NSDictionary<NSString *, NSDictionary *> *_packages; NSString *_query; BOOL _checking, _updating; }
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
     [super viewDidLoad]; self.title = T(@"Tweaks");
@@ -133,6 +133,45 @@ static NSString *const kWereOn = @"tweaksWereOn";
     BOOL any = [self on].count > 0, back = !any && [NSUserDefaults.standardUserDefaults arrayForKey:kWereOn].count > 0;
     self.navigationItem.rightBarButtonItem = any || back ? [[UIBarButtonItem alloc] initWithTitle:any ? T(@"Turn All Off") : T(@"Turn Back On") style:UIBarButtonItemStylePlain target:self action:any ? @selector(allOff) : @selector(backOn)] : nil;
 }
+- (void)showUpdateButton {
+    NSString *title = _updating ? T(@"Updating…") : _checking ? T(@"Checking…") : T(@"One-Tap Update");
+    UIBarButtonItem *b = [[UIBarButtonItem alloc] initWithTitle:title style:UIBarButtonItemStylePlain target:self action:@selector(checkUpdates)];
+    b.enabled = !_checking && !_updating; self.navigationItem.leftBarButtonItem = b;
+    NSUInteger n = sources_updates().count;
+    self.navigationController.tabBarItem.badgeValue = n ? @(n).stringValue : nil;
+}
+- (void)checkUpdates {
+    if (_checking || _updating) return; _checking = YES; [self showUpdateButton]; __weak typeof(self) me = self;
+    sources_refresh(^{
+        typeof(self) s = me; if (!s) return; s->_checking = NO; [s reload]; [s showUpdateButton];
+        NSArray<NSDictionary *> *updates = sources_updates();
+        if (!updates.count) {
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:T(@"All tweaks are up to date") message:nil preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:T(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+            [s presentViewController:a animated:YES completion:nil]; return;
+        }
+        NSMutableArray<NSString *> *lines = [NSMutableArray array];
+        for (NSDictionary *u in updates) {
+            NSDictionary *have = sources_installed_package(u[@"id"]);
+            [lines addObject:[NSString stringWithFormat:@"%@  %@ → %@", u[@"name"] ?: u[@"id"], have[@"version"] ?: @"?", u[@"version"] ?: @"?"]];
+        }
+        UIAlertController *a = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:T(@"%lu tweaks can be updated"), (unsigned long)updates.count]
+            message:[lines componentsJoinedByString:@"\n"] preferredStyle:UIAlertControllerStyleAlert];
+        [a addAction:[UIAlertAction actionWithTitle:T(@"Update All") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+            s->_updating = YES; [s showUpdateButton];
+            sources_update_all(^(NSString *error) {
+                s->_updating = NO; [s reload]; [s showUpdateButton];
+                UIAlertController *done = [UIAlertController alertControllerWithTitle:error ? T(@"Not everything was updated") : T(@"All updates installed")
+                    message:error ?: T(@"Updated tweaks keep their switch and settings. If an old version is still running, close jinsb, open it again and tap Inject.")
+                    preferredStyle:UIAlertControllerStyleAlert];
+                [done addAction:[UIAlertAction actionWithTitle:T(@"OK") style:UIAlertActionStyleDefault handler:nil]];
+                [s presentViewController:done animated:YES completion:nil];
+            });
+        }]];
+        [a addAction:[UIAlertAction actionWithTitle:T(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
+        [s presentViewController:a animated:YES completion:nil];
+    });
+}
 - (void)set:(NSArray<NSString *> *)names on:(BOOL)on {
     NSArray *scripts = [_installed valueForKey:@"id"];
     for (NSString *n in names) { rl_tweak_set(n, on); BOOL script = [scripts containsObject:n]; dispatch_async(rl_tweak_queue(), ^{ if (script) tweak_script_set_active(n, on); else rl_tweak_switched(n, on); }); }
@@ -149,7 +188,7 @@ static NSString *const kWereOn = @"tweaksWereOn";
 }
 - (void)reload {
     NSMutableArray *a = [NSMutableArray array]; for (NSDictionary *p in sources_installed()) if (rl_device_fits(p[@"only"]) && !p[@"app"]) [a addObject:p];       // (tweaks for an app: "Apps" tab)
-    _installed = a; _packages = [NSDictionary dictionaryWithObjects:a forKeys:[a valueForKey:@"id"]]; [self sort]; [self.tableView reloadData]; [self showAllButton];
+    _installed = a; _packages = [NSDictionary dictionaryWithObjects:a forKeys:[a valueForKey:@"id"]]; [self sort]; [self.tableView reloadData]; [self showAllButton]; [self showUpdateButton];
 }
 - (void)viewWillAppear:(BOOL)animated { [super viewWillAppear:animated]; [self reload]; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return _off.count ? 2 : 1; }
