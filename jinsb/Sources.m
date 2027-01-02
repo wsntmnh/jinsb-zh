@@ -179,17 +179,30 @@ NSArray<NSDictionary *> *sources_search(NSString *query, NSString *url) {
     return [named arrayByAddingObjectsFromArray:others];
 }
 NSArray<NSDictionary *> *sources_updates(void) {
+    // Newest version of each installed tweak among every source (the same identifier in a merged source counts too);
+    // on a tie the source it was installed from wins, so an update does not move it without a newer version.
     NSMutableArray *a = [NSMutableArray array]; NSArray *all = sources_all();
-    for (NSDictionary *have in sources_installed()) for (NSDictionary *s in all) { if (![s[@"url"] isEqual:have[@"source"]]) continue;       // (another source may use the same identifier for something else)
-        NSDictionary *best = nil; for (NSDictionary *p in s[@"packages"]) if ([p[@"id"] isEqual:have[@"id"]] && rl_device_fits(text(p[@"only"])) && sources_compare_versions(p[@"version"], best ? best[@"version"] : text(have[@"version"])) == NSOrderedDescending) best = p;
-        if (best) [a addObject:best]; }
+    for (NSDictionary *have in sources_installed()) {
+        NSDictionary *best = nil;
+        for (NSDictionary *s in all) for (NSDictionary *p in s[@"packages"]) {
+            if (![p[@"id"] isEqual:have[@"id"]] || !rl_device_fits(text(p[@"only"]))) continue;
+            if (sources_compare_versions(p[@"version"], text(have[@"version"])) != NSOrderedDescending) continue;
+            if (!best) { best = p; continue; }
+            NSComparisonResult c = sources_compare_versions(p[@"version"], best[@"version"]);
+            if (c == NSOrderedDescending || (c == NSOrderedSame && [s[@"url"] isEqual:have[@"source"]] && ![best[@"source"] isEqual:have[@"source"]])) best = p;
+        }
+        if (best) [a addObject:best];
+    }
     return a;
 }
-static void update_next(NSArray<NSDictionary *> *left, NSString *first, void (^done)(NSString *)) {
-    if (!left.count) { if (done) done(first); return; }
-    sources_install(left[0], ^(NSString *error) { update_next([left subarrayWithRange:NSMakeRange(1, left.count - 1)], first ?: (error ? [NSString stringWithFormat:@"%@: %@", left[0][@"name"], error] : nil), done); });
+static void update_next(NSArray<NSDictionary *> *left, NSMutableArray<NSString *> *errors, void (^done)(NSString *)) {
+    if (!left.count) { if (done) done(errors.count ? [errors componentsJoinedByString:@"\n"] : nil); return; }
+    sources_install(left[0], ^(NSString *error) {
+        if (error) [errors addObject:[NSString stringWithFormat:@"%@: %@", left[0][@"name"] ?: left[0][@"id"], error]];
+        update_next([left subarrayWithRange:NSMakeRange(1, left.count - 1)], errors, done);
+    });
 }
-void sources_update_all(void (^done)(NSString *error)) { update_next(sources_updates(), nil, done); }
+void sources_update_all(void (^done)(NSString *error)) { update_next(sources_updates(), [NSMutableArray array], done); }
 static NSMutableOrderedSet<NSString *> *waiting(void) { static NSMutableOrderedSet *s; static dispatch_once_t once; dispatch_once(&once, ^{ s = [NSMutableOrderedSet orderedSet]; }); return s; }
 NSArray<NSString *> *sources_waiting(void) { NSMutableOrderedSet *w = waiting(); @synchronized (w) { return [w.array copy]; } }
 void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
@@ -204,9 +217,9 @@ void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
         // the icon stays with the package, so that it shows without its source
         NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil];
         if (!json || ![json writeToFile:installed_path(identifier) atomically:YES]) { finish(T(@"The package could not be saved.")); return; }
-        rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@%@", identifier, m[@"version"], old ? @" (the old version runs until jinsb is closed)" : @"");
+        if (!have) rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@%@", identifier, m[@"version"], old ? @" (the old version runs until jinsb is closed)" : @"");
         if (old) { NSMutableOrderedSet *w = waiting(); @synchronized (w) { [w addObject:identifier]; } }
-        if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ if (!tweak_script_is_running(identifier)) tweak_script_set_active(identifier, YES); });
+        if (g_rl_ready && rl_tweak_on(identifier)) dispatch_async(rl_tweak_queue(), ^{ if (!tweak_script_is_running(identifier)) tweak_script_set_active(identifier, YES); });
         finish(nil);
     };
     if (text(package[@"script"]).length) { store(package); return; }
